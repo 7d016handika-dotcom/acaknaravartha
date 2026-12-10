@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIPKA — Sistem Informasi Pembagian Kelas Angkatan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Library SheetJS untuk membaca & membuat file Excel (.xlsx, .xls, .csv) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        gov: {
+                            50: '#f0f4f8',
+                            100: '#d9e2ec',
+                            200: '#bcccdc',
+                            600: '#243b53',
+                            700: '#102a43',
+                            800: '#0a192f',
+                            900: '#061020',
+                        },
+                        gold: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            400: '#fbbf24',
+                            500: '#d97706',
+                            600: '#b45309',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f4f6f9;
+            color: #102a43;
+            -webkit-font-smoothing: antialiased;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #bcccdc;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #829ab1;
+        }
+        .gov-card {
+            background: #ffffff;
+            border: 1px solid #d9e2ec;
+            box-shadow: 0 2px 8px -2px rgba(16, 42, 67, 0.06), 0 1px 3px -1px rgba(16, 42, 67, 0.04);
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printableDocument, #printableDocument * {
+                visibility: visible;
+            }
+            #printableDocument {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Top Strip Kenegaraan / Instansi -->
+    <div class="bg-gov-900 text-slate-300 text-[11px] py-1.5 px-4 border-b border-gov-700">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="inline-block w-2 h-2 rounded-full bg-gold-400"></span>
+                <span class="tracking-wide uppercase font-medium">Sistem Informasi Manajemen Komando Tingkat Angkatan (SIPKA)</span>
+            </div>
+            <div class="hidden sm:flex items-center gap-4 text-slate-400">
+                <span>Status Portal: <strong class="text-emerald-400 font-semibold">Aktif & Terverifikasi</strong></span>
+                <span>•</span>
+                <span>Tahun Akademik 2026/2027</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Header Instansi -->
+    <header class="bg-gov-800 text-white shadow-md sticky top-0 z-30 border-b-2 border-gold-500">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <!-- Emblem & Judul Sistem (Klik untuk kembali ke Home) -->
+            <button onclick="switchPage('home')" class="flex items-center gap-3 text-left group cursor-pointer">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 text-gov-900 flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-3zm0 2.18l7 2.33v4.49c0 4.52-2.98 8.69-7 9.93-4.02-1.24-7-5.41-7-9.93V6.51l7-2.33zm-1 4.82v6h2V9h-2zm0-2v1h2V7h-2z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-display font-bold text-white text-sm sm:text-base tracking-tight leading-tight">
+                            PORTAL KOMANDAN TINGKAT
+                        </h1>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-gold-500/20 text-gold-400 border border-gold-500/40">
+                            SIPKA v2.0
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-300">Sistem Distribusi Kelas, NIM & Penetapan Koordinator</p>
+                </div>
+            </button>
+
+            <!-- Navigasi Halaman Step-by-Step (Tidak Menumpuk) -->
+            <nav class="flex items-center bg-gov-900/90 p-1 rounded-xl border border-gov-600 overflow-x-auto">
+                <button onclick="switchPage('home')" id="nav-home" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-gold-500 text-gov-900 shadow-sm whitespace-nowrap">
+                    🏠 Home
+                </button>
+                <button onclick="switchPage('upload')" id="nav-upload" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition whitespace-nowrap">
+                    1. Upload Excel
+                </button>
+                <button onclick="switchPage('process')" id="nav-process" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition whitespace-nowrap">
+                    2. Aturan & Hasil Kelas
+                </button>
+                <button onclick="switchPage('document')" id="nav-document" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition whitespace-nowrap flex items-center gap-1.5">
+                    <span>3. SK & Pengumuman</span>
+                    <span id="docReadyDot" class="hidden w-2 h-2 rounded-full bg-emerald-400"></span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ===================================================================== -->
+        <!-- HALAMAN 0: HOME (BERANDA UTAMA PORTAL - BERSIH & TERSTRUKTUR)         -->
+        <!-- ===================================================================== -->
+        <section id="page-home" class="fade-in space-y-6">
+            
+            <!-- Hero Banner Instansi -->
+            <div class="gov-card rounded-2xl overflow-hidden border-t-4 border-t-gov-800">
+                <div class="bg-gradient-to-r from-gov-800 via-gov-700 to-gov-800 text-white p-6 sm:p-10 relative">
+                    <div class="max-w-3xl space-y-3">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-300 text-xs font-semibold">
+                            <span>🏛️ Dashboard Resmi Komandan Tingkat Angkatan</span>
+                        </div>
+                        <h2 class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight leading-snug">
+                            Selamat Datang di Pusat Manajemen Pembagian Kelas & Koordinator Angkatan
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                            Kelola pembagian kelas angkatan secara transparan, objektif, dan terstruktur. Mulai dari unggah data spreadsheet Excel dengan format <strong>Nama, NIM, Kelas</strong>, pengaturan algoritma khusus (termasuk <strong>Kelas T</strong>, <strong>Atas ½ & Bawah ½</strong>, serta <strong>NIM Ganjil/Genap</strong>), hingga penerbitan Surat Keputusan resmi.
+                        </p>
+                        <div class="pt-3 flex flex-wrap items-center gap-3">
+                            <button onclick="switchPage('upload')" class="bg-gold-500 hover:bg-gold-400 text-gov-900 font-display font-bold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-md transition flex items-center gap-2 cursor-pointer">
+                                <span>Mulai Langkah 1: Upload Data Excel</span>
+                                <span>→</span>
+                            </button>
+                            <button onclick="loadSampleDataAndGo()" class="bg-white/10 hover:bg-white/20 text-white border border-white/25 font-semibold text-xs sm:text-sm px-5 py-3 rounded-xl transition cursor-pointer">
+                                Muat Data Simulasi & Lihat Hasil
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status Ringkas Database Saat Ini -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 bg-white">
+                    <div class="p-4 sm:p-5">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Database Mahasiswa</p>
+                        <p id="homeTotalAll" class="font-display font-extrabold text-2xl text-gov-900 mt-1">0 Orang</p>
+                        <p id="homeNimRatio" class="text-[11px] text-slate-500 mt-0.5">0 NIM Ganjil • 0 NIM Genap</p>
+                    </div>
+                    <div class="p-4 sm:p-5">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Kandidat Koordinator (Koor)</p>
+                        <p id="homeTotalKoor" class="font-display font-extrabold text-2xl text-gold-600 mt-1">0 Orang</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Terpisah dari anggota biasa</p>
+                    </div>
+                    <div class="p-4 sm:p-5">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Target Formasi Kelas</p>
+                        <p id="homeClassSummary" class="font-display font-extrabold text-2xl text-blue-800 mt-1">4 Kelas</p>
+                        <p id="homeClassList" class="text-[11px] text-slate-500 mt-0.5">Kelas A, B, C, T</p>
+                    </div>
+                    <div class="p-4 sm:p-5">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Status Dokumen SK</p>
+                        <p id="homeDocStatus" class="font-display font-bold text-base text-slate-600 mt-1.5">Belum Diproses</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Siap cetak PDF & Word</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu Alur Kerja (Klik untuk pindah ke halaman masing-masing) -->
+            <div>
+                <h3 class="font-display font-bold text-sm uppercase tracking-wider text-slate-500 mb-3">Alur Kerja Komting (Klik Kartu untuk Membuka Menu)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    
+                    <!-- Step 1 Card -->
+                    <div onclick="switchPage('upload')" class="gov-card rounded-xl p-6 hover:border-gov-700 hover:shadow-md transition cursor-pointer group flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="w-10 h-10 rounded-xl bg-gov-800 text-gold-400 font-display font-extrabold flex items-center justify-center text-base">1</span>
+                                <span class="text-xs font-bold text-gov-700 bg-gov-50 px-2.5 py-1 rounded-full">Excel / Sheet</span>
+                            </div>
+                            <h4 class="font-display font-bold text-lg text-gov-900 group-hover:text-blue-800 transition">Unggah Data Mahasiswa & Koor</h4>
+                            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                                Impor langsung file Excel (<code>.xlsx</code> / <code>.csv</code>) dengan urutan kolom praktis: <strong>Nama | NIM | Kelas</strong>. Bisa sekaligus menandai calon Koordinator Kelas.
+                            </p>
+                        </div>
+                        <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-gov-800">
+                            <span>Buka Halaman Upload</span>
+                            <span class="group-hover:translate-x-1 transition">→</span>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 Card -->
+                    <div onclick="switchPage('process')" class="gov-card rounded-xl p-6 hover:border-gov-700 hover:shadow-md transition cursor-pointer group flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="w-10 h-10 rounded-xl bg-gov-800 text-gold-400 font-display font-extrabold flex items-center justify-center text-base">2</span>
+                                <span class="text-xs font-bold text-blue-800 bg-blue-50 px-2.5 py-1 rounded-full">Algoritma & Kelas T</span>
+                            </div>
+                            <h4 class="font-display font-bold text-lg text-gov-900 group-hover:text-blue-800 transition">Atur Formasi & Acak Kelas</h4>
+                            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                                Pilih pembagian <strong>Atas ½ & Bawah ½</strong>, <strong>NIM Ganjil & Genap</strong>, atau <strong>Pecah 1/2 - 1/4 Kelas Lama</strong>, serta dukung penamaan <strong>Kelas T</strong>.
+                            </p>
+                        </div>
+                        <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-gov-800">
+                            <span>Buka Pengaturan & Hasil</span>
+                            <span class="group-hover:translate-x-1 transition">→</span>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 Card -->
+                    <div onclick="switchPage('document')" class="gov-card rounded-xl p-6 hover:border-gov-700 hover:shadow-md transition cursor-pointer group flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="w-10 h-10 rounded-xl bg-gov-800 text-gold-400 font-display font-extrabold flex items-center justify-center text-base">3</span>
+                                <span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full">Ekspor Resmi</span>
+                            </div>
+                            <h4 class="font-display font-bold text-lg text-gov-900 group-hover:text-blue-800 transition">Terbitkan SK & Pengumuman</h4>
+                            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                                Cetak surat penetapan kelas dan koordinator resmi bergaya instansi ke <strong>PDF</strong>, unduh dokumen <strong>Word (.doc)</strong>, atau salin pengumuman grup WhatsApp.
+                            </p>
+                        </div>
+                        <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-gov-800">
+                            <span>Buka Dokumen Pengumuman</span>
+                            <span class="group-hover:translate-x-1 transition">→</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- HALAMAN 1: UNGGAH DATA EXCEL / SHEET (URUTAN: NAMA | NIM | KELAS)     -->
+        <!-- ===================================================================== -->
+        <section id="page-upload" class="hidden fade-in space-y-6">
+            
+            <!-- Header Halaman & Navigasi Atas -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-gold-600">Langkah 1 dari 3</span>
+                    <h2 class="font-display font-extrabold text-xl sm:text-2xl text-gov-900">Unggah Data Mahasiswa & Koordinator (Sheet Excel)</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="downloadExcelTemplate()" class="px-3.5 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                        <span>📥 Unduh Template Excel (.xlsx)</span>
+                    </button>
+                    <button onclick="loadSampleDataOnly()" class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-gov-800 border border-slate-300 text-xs font-semibold transition cursor-pointer">
+                        Isi Data Simulasi
+                    </button>
+                </div>
+            </div>
+
+            <!-- Area Dropzone Upload File Excel -->
+            <div class="gov-card rounded-2xl p-6 border-t-4 border-t-gov-800">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-7">
+                        <label for="excelFileInput" id="dropZoneArea"
+                            class="flex flex-col items-center justify-center border-2 border-dashed border-gov-200 hover:border-gov-700 bg-gov-50/60 hover:bg-gov-50 rounded-xl p-8 text-center cursor-pointer transition">
+                            <div class="w-12 h-12 rounded-xl bg-gov-800 text-gold-400 flex items-center justify-center mb-3 shadow-sm">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                            </div>
+                            <p class="font-display font-bold text-sm sm:text-base text-gov-900">
+                                Klik untuk Pilih File Excel / CSV atau Seret ke Sini
+                            </p>
+                            <p class="text-xs text-slate-500 mt-1">
+                                Mendukung format <strong>.xlsx, .xls, dan .csv</strong> dari Microsoft Excel atau Google Sheets
+                            </p>
+                            <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)" class="hidden">
+                        </label>
+                    </div>
+
+                    <!-- Panduan Urutan Kolom Excel -->
+                    <div class="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                        <h3 class="font-display font-bold text-xs uppercase tracking-wider text-gov-900">Struktur Urutan Kolom Excel:</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs border border-slate-300 bg-white">
+                                <thead class="bg-gov-800 text-white">
+                                    <tr>
+                                        <th class="py-1.5 px-2.5 border-r border-gov-600">Kolom A: Nama</th>
+                                        <th class="py-1.5 px-2.5 border-r border-gov-600">Kolom B: NIM</th>
+                                        <th class="py-1.5 px-2.5 border-r border-gov-600">Kolom C: Kelas</th>
+                                        <th class="py-1.5 px-2.5">Kolom D (Opsional)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 text-[11px]">
+                                    <tr class="bg-gold-50/70">
+                                        <td class="py-1.5 px-2.5 font-semibold">Raka Aditya</td>
+                                        <td class="py-1.5 px-2.5 font-mono">2401001</td>
+                                        <td class="py-1.5 px-2.5">Kelas A</td>
+                                        <td class="py-1.5 px-2.5 font-bold text-gold-700">Koor</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-1.5 px-2.5">Siti Aminah</td>
+                                        <td class="py-1.5 px-2.5 font-mono">2401002</td>
+                                        <td class="py-1.5 px-2.5">Kelas T</td>
+                                        <td class="py-1.5 px-2.5 text-slate-500">Anggota</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="text-[11px] text-slate-600 leading-relaxed">
+                            💡 Jika kolom D dikosongkan, semua baris masuk sebagai Anggota dan Anda tetap bisa mencentang siapa saja kandidat <strong>Koordinator (Koor)</strong> langsung pada tabel di bawah ini!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabel Interaktif Hasil Impor & Tambah Manual Cepat -->
+            <div class="gov-card rounded-2xl p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                    <div>
+                        <h3 class="font-display font-bold text-base text-gov-900">Daftar Mahasiswa Terbaca (<span id="tableTotalCount">0</span> Orang)</h3>
+                        <p class="text-xs text-slate-500">Centang kotak <strong>"Kandidat Koor"</strong> pada baris nama yang dicalonkan sebagai Koordinator Kelas.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-gold-50 border border-gold-200 text-gold-700 text-xs font-bold">
+                            ⭐ <span id="tableKoorCount">0</span> Kandidat Koor
+                        </span>
+                        <button onclick="clearDatabase()" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition cursor-pointer">
+                            Hapus Semua
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Form Tambah 1 Baris Manual (Urutan: Nama, NIM, Kelas, Status Koor) -->
+                <form onsubmit="addManualRow(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-gov-50/70 p-3 rounded-xl border border-gov-100">
+                    <input type="text" id="manualName" required placeholder="Nama Mahasiswa..."
+                        class="sm:col-span-4 rounded-lg bg-white border border-slate-300 px-3 py-2 text-xs outline-none focus:border-gov-700">
+                    <input type="text" id="manualNim" placeholder="NIM (misal: 2401015)..."
+                        class="sm:col-span-3 rounded-lg bg-white border border-slate-300 px-3 py-2 text-xs font-mono outline-none focus:border-gov-700">
+                    <input type="text" id="manualClass" placeholder="Kelas Lama (misal: Kelas T)..."
+                        class="sm:col-span-2 rounded-lg bg-white border border-slate-300 px-3 py-2 text-xs outline-none focus:border-gov-700">
+                    <label class="sm:col-span-2 flex items-center justify-center gap-1.5 bg-white border border-slate-300 rounded-lg px-2 py-2 text-xs font-semibold text-gov-900 cursor-pointer">
+                        <input type="checkbox" id="manualIsKoor" class="accent-gold-600">
+                        <span>Kandidat Koor</span>
+                    </label>
+                    <button type="submit" class="sm:col-span-1 bg-gov-800 hover:bg-gov-700 text-white font-bold text-xs rounded-lg py-2 px-3 transition cursor-pointer">
+                        + Tambah
+                    </button>
+                </form>
+
+                <!-- Tabel Data Mahasiswa -->
+                <div class="overflow-x-auto max-h-[380px] border border-slate-200 rounded-xl">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead class="bg-gov-800 text-white sticky top-0 z-10">
+                            <tr>
+                                <th class="py-2.5 px-3 w-10 text-center">No</th>
+                                <th class="py-2.5 px-3">Nama Mahasiswa</th>
+                                <th class="py-2.5 px-3">NIM</th>
+                                <th class="py-2.5 px-3">Paritas NIM</th>
+                                <th class="py-2.5 px-3">Kelas Sebelumnya</th>
+                                <th class="py-2.5 px-3 text-center">Kandidat Koor</th>
+                                <th class="py-2.5 px-3 text-center w-16">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentTableBody" class="divide-y divide-slate-200 bg-white">
+                            <tr>
+                                <td colspan="7" class="py-10 text-center text-slate-400">
+                                    Belum ada data mahasiswa. Silakan unggah file Excel (.xlsx/.csv) atau klik <strong>"Isi Data Simulasi"</strong>.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Tombol Navigasi Bawah -->
+                <div class="pt-3 flex items-center justify-between">
+                    <button onclick="switchPage('home')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+                        ← Kembali ke Home
+                    </button>
+                    <button onclick="switchPage('process')" class="bg-gov-800 hover:bg-gov-700 text-white font-display font-bold text-xs sm:text-sm px-6 py-3 rounded-xl border-b-2 border-gold-500 shadow-sm transition cursor-pointer">
+                        Lanjut ke Langkah 2: Aturan & Acak Kelas →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- HALAMAN 2: PENGATURAN FORMASI & HASIL PEMBAGIAN KELAS                 -->
+        <!-- ===================================================================== -->
+        <section id="page-process" class="hidden fade-in space-y-6">
+            
+            <!-- Header Halaman -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-gold-600">Langkah 2 dari 3</span>
+                    <h2 class="font-display font-extrabold text-xl sm:text-2xl text-gov-900">Pengaturan Formasi & Hasil Distribusi Kelas</h2>
+                </div>
+                <button onclick="switchPage('upload')" class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-gov-800 border border-slate-300 text-xs font-semibold transition self-start sm:self-auto cursor-pointer">
+                    ← Edit Data Excel (<span id="processBadgeTotal">0</span> Org)
+                </button>
+            </div>
+
+            <!-- Panel Pengaturan Ringkas & Terstruktur -->
+            <div class="gov-card rounded-2xl p-6 border-t-4 border-t-gov-800 space-y-5">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    
+                    <!-- Kolom 1: Kode & Nama Kelas (Dukungan Kelas T) -->
+                    <div class="bg-gov-50/70 border border-gov-200 rounded-xl p-4 space-y-3">
+                        <label class="block text-xs font-display font-bold uppercase text-gov-900">1. Formasi Kode Kelas (Termasuk Kelas T)</label>
+                        <div>
+                            <span class="text-[11px] text-slate-600 block mb-1">Awalan Label:</span>
+                            <input type="text" id="settingClassPrefix" value="Kelas" onchange="updateAllSummaries()"
+                                class="w-full rounded-lg bg-white border border-slate-300 px-3 py-1.5 text-xs font-semibold outline-none focus:border-gov-700">
+                        </div>
+                        <div>
+                            <span class="text-[11px] text-slate-600 block mb-1">Daftar Kode Kelas (pisahkan koma):</span>
+                            <input type="text" id="settingCustomCodes" value="A, B, C, T" oninput="updateAllSummaries()"
+                                placeholder="Misal: A, B, C, T atau T1, T2, T3"
+                                class="w-full rounded-lg bg-white border border-gold-500 px-3 py-2 text-xs font-bold text-gov-900 outline-none">
+                        </div>
+                        <p class="text-[11px] text-slate-500">Contoh: <code>A, B, C, T</code> akan membentuk Kelas A, Kelas B, Kelas C, dan Kelas T.</p>
+                    </div>
+
+                    <!-- Kolom 2: Pilihan Algoritma Pembagian -->
+                    <div class="md:col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                        <label class="block text-xs font-display font-bold uppercase text-gov-900">2. Pilih Metode Pembagian Mahasiswa</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-white border border-slate-300 hover:border-gov-700 cursor-pointer">
+                                <input type="radio" name="splitMethod" value="top_bottom_half" checked onchange="updateAllSummaries()" class="mt-0.5 accent-gov-800">
+                                <div>
+                                    <span class="font-bold text-xs text-gov-900 block">Atas Setengah (50%) & Bawah Setengah (50%)</span>
+                                    <span class="text-[11px] text-slate-500">Silang 50% urutan atas & 50% urutan bawah.</span>
+                                </div>
+                            </label>
+
+                            <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-white border border-slate-300 hover:border-gov-700 cursor-pointer">
+                                <input type="radio" name="splitMethod" value="nim_odd_even_split" onchange="updateAllSummaries()" class="mt-0.5 accent-gov-800">
+                                <div>
+                                    <span class="font-bold text-xs text-gov-900 block">Pisah Kelas NIM Ganjil & NIM Genap</span>
+                                    <span class="text-[11px] text-slate-500">NIM akhiran ganjil & genap dipisah kelasnya.</span>
+                                </div>
+                            </label>
+
+                            <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-white border border-slate-300 hover:border-gov-700 cursor-pointer">
+                                <input type="radio" name="splitMethod" value="nim_odd_even_balanced" onchange="updateAllSummaries()" class="mt-0.5 accent-gov-800">
+                                <div>
+                                    <span class="font-bold text-xs text-gov-900 block">Seimbang NIM Ganjil & Genap</span>
+                                    <span class="text-[11px] text-slate-500">Proporsi NIM ganjil & genap rata di tiap kelas.</span>
+                                </div>
+                            </label>
+
+                            <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-white border border-slate-300 hover:border-gov-700 cursor-pointer">
+                                <input type="radio" name="splitMethod" value="half_prev" onchange="updateAllSummaries()" class="mt-0.5 accent-gov-800">
+                                <div>
+                                    <span class="font-bold text-xs text-gov-900 block">Pecah 1/2 (Setengah) Kelas Lama</span>
+                                    <span class="text-[11px] text-slate-500">Tiap kelas sebelumnya dibagi 2 & ditukar silang.</span>
+                                </div>
+                            </label>
+
+                            <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-white border border-slate-300 hover:border-gov-700 cursor-pointer">
+                                <input type="radio" name="splitMethod" value="third_prev" onchange="updateAllSummaries()" class="mt-0.5 accent-gov-800">
+                                <div>
+                                    <span class="font-bold text-xs text-gov-900 block">Pecah 1/3 atau 1/4 Kelas Lama</span>
+                                    <select id="fractionSubSelect" onchange="document.querySelector('input[value=third_prev]').checked=true; updateAllSummaries();" class="mt-1 text-[11px] bg-slate-50 border border-slate-300 rounded px-1.5 py-0.5 font-semibold">
+                                        <option value="3">Pecah 1/3 (Sepertiga) Kelas Lama</option>
+                                        <option value="4">Pecah 1/4 (Seperempat) Kelas Lama</option>
+                                    </select>
+                                </div>
+                            </label>
+
+                            <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-white border border-slate-300 hover:border-gov-700 cursor-pointer">
+                                <input type="radio" name="splitMethod" value="pure_random" onchange="updateAllSummaries()" class="mt-0.5 accent-gov-800">
+                                <div>
+                                    <span class="font-bold text-xs text-gov-900 block">Acak Murni (Full Random)</span>
+                                    <span class="text-[11px] text-slate-500">Acak seluruh anggota & Koor secara merata.</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tombol Eksekusi Utama -->
+                <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-200">
+                    <p class="text-xs text-slate-600">
+                        Siap memproses <strong id="readyMemberCount">0</strong> anggota dan <strong id="readyKoorCount" class="text-gold-600">0</strong> kandidat Koor.
+                    </p>
+                    <button onclick="executeShuffle()" class="w-full sm:w-auto bg-gov-800 hover:bg-gov-700 text-white font-display font-bold text-sm px-8 py-3 rounded-xl border-b-2 border-gold-500 shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                        <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        <span>Proses & Acak Pembagian Kelas Sekarang</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Area Hasil Kartu Kelas (Muncul setelah diproses) -->
+            <div id="resultSectionWrapper" class="hidden space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-300">
+                    <div class="relative flex-1 max-w-md">
+                        <input type="text" id="resultSearchInput" oninput="renderClassCards()" placeholder="Cari Nama, NIM, atau Kelas (misal: Kelas T)..."
+                            class="w-full rounded-lg bg-slate-50 border border-slate-300 focus:bg-white focus:border-gov-700 text-xs sm:text-sm pl-9 pr-4 py-2 outline-none">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    </div>
+                    <button onclick="switchPage('document')" class="bg-gold-500 hover:bg-gold-400 text-gov-900 font-display font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
+                        Lanjut ke Langkah 3: Terbitkan SK & Pengumuman →
+                    </button>
+                </div>
+
+                <div id="classCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- HALAMAN 3: SURAT KEPUTUSAN (SK) & PENGUMUMAN RESMI ANGKATAN           -->
+        <!-- ===================================================================== -->
+        <section id="page-document" class="hidden fade-in space-y-6">
+            
+            <!-- Header Halaman -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-gold-600">Langkah 3 dari 3</span>
+                    <h2 class="font-display font-extrabold text-xl sm:text-2xl text-gov-900">Surat Keputusan & Pengumuman Resmi Angkatan</h2>
+                </div>
+                <button onclick="switchPage('process')" class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-gov-800 border border-slate-300 text-xs font-semibold transition self-start sm:self-auto cursor-pointer">
+                    ← Kembali ke Hasil Kelas
+                </button>
+            </div>
+
+            <!-- Toolbar Editor Dokumen & Tombol Ekspor -->
+            <div class="gov-card rounded-2xl p-5 border-t-4 border-t-gov-800">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 mb-4 border-b border-slate-200">
+                    <div>
+                        <h3 class="font-display font-bold text-base text-gov-900">Kustomisasi Kop Surat & Ekspor Dokumen</h3>
+                        <p class="text-xs text-slate-500">Sesuaikan detail pengumuman sebelum mencetak PDF, mengunduh Word (.doc), Excel (.xlsx), atau menyalin teks WA.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-gov-800 hover:bg-gov-700 text-white text-xs font-bold transition shadow-sm cursor-pointer">
+                            🖨️ Cetak / PDF
+                        </button>
+                        <button onclick="exportToWordDoc()" class="px-4 py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-300 text-xs font-bold transition cursor-pointer">
+                            📝 Unduh Word (.doc)
+                        </button>
+                        <button onclick="exportResultExcel()" class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-gov-900 border border-slate-300 text-xs font-bold transition cursor-pointer">
+                            📊 Unduh Excel (.xlsx)
+                        </button>
+                        <button onclick="copyWhatsAppText()" class="px-3.5 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold transition cursor-pointer">
+                            💬 Salin Teks WA
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Institusi / Fakultas / Prodi</label>
+                        <input type="text" id="docInstitution" value="BADAN EKSEKUTIF & KOMANDO TINGKAT ANGKATAN" oninput="updateDocumentPreview()"
+                            class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-medium outline-none focus:border-gov-700">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Pengumuman</label>
+                        <input type="text" id="docTitle" value="PENGUMUMAN PENETAPAN KELAS & KOORDINATOR ANGKATAN" oninput="updateDocumentPreview()"
+                            class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-medium outline-none focus:border-gov-700">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor SK & Semester</label>
+                        <input type="text" id="docSemester" value="Nomor: 014/SK-KOMTING/XII/2026 • Semester Genap 2026/2027" oninput="updateDocumentPreview()"
+                            class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-medium outline-none focus:border-gov-700">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Komandan Tingkat (Komting)</label>
+                        <input type="text" id="docKomtingName" value="Komandan Tingkat Angkatan" oninput="updateDocumentPreview()"
+                            class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-medium outline-none focus:border-gov-700">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Instruksi Resmi Komting</label>
+                        <input type="text" id="docNotes" value="Seluruh Koordinator Kelas (Koor) yang namanya tercantum di atas wajib segera membentuk grup koordinasi kelas dan melapor kepada Komting selambat-lambatnya 1x24 jam." oninput="updateDocumentPreview()"
+                            class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-medium outline-none focus:border-gov-700">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kertas Pratinjau Dokumen Resmi -->
+            <div id="printableDocument" class="bg-white border border-slate-300 shadow-lg rounded-2xl p-8 sm:p-12 max-w-4xl mx-auto text-slate-900">
+                <div class="text-center border-b-4 border-double border-gov-900 pb-5 mb-6">
+                    <p id="previewInstitution" class="font-display font-bold text-xs sm:text-sm tracking-widest uppercase text-gov-700">
+                        BADAN EKSEKUTIF & KOMANDO TINGKAT ANGKATAN
+                    </p>
+                    <h1 id="previewTitle" class="font-display font-extrabold text-base sm:text-xl uppercase text-gov-900 mt-1">
+                        PENGUMUMAN PENETAPAN KELAS & KOORDINATOR ANGKATAN
+                    </h1>
+                    <p id="previewSemester" class="text-xs text-slate-600 mt-1 font-medium">
+                        Nomor: 014/SK-KOMTING/XII/2026 • Semester Genap 2026/2027
+                    </p>
+                </div>
+
+                <div class="text-xs sm:text-sm text-slate-800 leading-relaxed mb-6 space-y-2">
+                    <p>Assalamu'alaikum Warahmatullahi Wabarakatuh / Salam Sejahtera,</p>
+                    <p>
+                        Berdasarkan hasil pemetaan distribusi angkatan yang objektif dan transparan, dengan ini ditetapkan pembagian kelas beserta <strong>Koordinator Kelas (Koor)</strong> sebagai berikut:
+                    </p>
+                </div>
+
+                <div id="documentClassesContainer" class="space-y-6">
+                    <div class="p-8 text-center bg-slate-50 rounded-xl border border-dashed border-slate-300 text-slate-400 text-sm">
+                        Belum ada data kelas yang diproses. Silakan jalankan distribusi pada halaman <strong>2. Aturan & Hasil Kelas</strong>.
+                    </div>
+                </div>
+
+                <div class="mt-8 pt-6 border-t border-slate-300">
+                    <div class="bg-gov-50 border-l-4 border-gov-800 p-4 rounded-r-lg mb-8">
+                        <p class="text-xs font-bold uppercase text-gov-900 mb-1">Instruksi & Ketentuan:</p>
+                        <p id="previewNotes" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                            Seluruh Koordinator Kelas (Koor) yang namanya tercantum di atas wajib segera membentuk grup koordinasi kelas dan melapor kepada Komting selambat-lambatnya 1x24 jam.
+                        </p>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <div class="text-center w-64">
+                            <p id="previewDate" class="text-xs text-slate-600 mb-1">Ditetapkan pada: 10 Desember 2026</p>
+                            <p class="text-xs font-semibold text-slate-700">Mengetahui & Mengesahkan,</p>
+                            <p class="text-xs font-bold text-gov-900 uppercase">Komandan Tingkat Angkatan</p>
+                            <div class="h-16"></div>
+                            <p id="previewKomtingName" class="text-sm font-bold text-gov-900 underline">Komandan Tingkat Angkatan</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. STATE APLIKASI & NAVIGASI MULTI-HALAMAN (TIDAK MENUMPUK)
+        // =========================================================================
+        let studentDatabase = []; // Array of { id, name, nim, nimParity, prevClass, isKoor }
+        let finalClasses = [];
+
+        function switchPage(pageId) {
+            ['home', 'upload', 'process', 'document'].forEach(p => {
+                document.getElementById(`page-${p}`).classList.add('hidden');
+                const btn = document.getElementById(`nav-${p}`);
+                btn.classList.remove('bg-gold-500', 'text-gov-900', 'shadow-sm', 'font-semibold');
+                btn.classList.add('text-slate-300', 'font-medium');
+            });
+
+            document.getElementById(`page-${pageId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${pageId}`);
+            activeBtn.classList.add('bg-gold-500', 'text-gov-900', 'shadow-sm', 'font-semibold');
+            activeBtn.classList.remove('text-slate-300', 'font-medium');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            updateAllSummaries();
+
+            if (pageId === 'document') {
+                updateDocumentPreview();
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = type === 'error'
+                ? 'bg-rose-900 text-white border-rose-700'
+                : 'bg-gov-900 text-white border-gold-500';
+
+            toast.className = `pointer-events-auto px-4 py-3 rounded-lg border-l-4 ${colors} shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-y-4 opacity-0`;
+            toast.innerHTML = `<span>${type === 'error' ? '⚠️' : '🏛️'}</span><span>${message}</span>`;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-4', 'opacity-0'));
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // =========================================================================
+        // 2. PARSING EXCEL / SHEET (URUTAN: NAMA | NIM | KELAS | STATUS KOOR)
+        // =========================================================================
+        function detectNimParity(nimStr) {
+            const cleanNim = String(nimStr || '').replace(/\D/g, '');
+            if (!cleanNim) return 'unknown';
+            const lastDigit = parseInt(cleanNim.slice(-1), 10);
+            return (lastDigit % 2 === 0) ? 'even' : 'odd';
+        }
+
+        function handleExcelUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+
+                    if (!rows.length) {
+                        showToast("File Excel kosong.", "error");
+                        return;
+                    }
+
+                    // Cek apakah baris pertama adalah header ("Nama", "NIM", "Kelas")
+                    let startIdx = 0;
+                    const firstRowJoined = rows[0].map(c => String(c).toLowerCase()).join(' ');
+                    if (firstRowJoined.includes('nama') || firstRowJoined.includes('nim')) {
+                        startIdx = 1;
+                    }
+
+                    const imported = [];
+                    for (let i = startIdx; i < rows.length; i++) {
+                        const row = rows[i];
+                        // Urutan kolom wajib sesuai permintaan:
+                        // Kolom 0: Nama, Kolom 1: NIM, Kolom 2: Kelas, Kolom 3 (opsional): Jabatan/Koor
+                        const name = String(row[0] || '').trim();
+                        const nim = String(row[1] || '').trim() || '-';
+                        const prevClass = String(row[2] || '').trim() || 'Umum';
+                        const roleRaw = String(row[3] || '').toLowerCase().trim();
+
+                        if (!name) continue;
+
+                        const isKoor = roleRaw.includes('koor') || roleRaw.includes('ketua') || roleRaw === 'ya' || roleRaw === '1';
+
+                        imported.push({
+                            id: Date.now() + Math.random(),
+                            name,
+                            nim,
+                            nimParity: detectNimParity(nim),
+                            prevClass,
+                            isKoor
+                        });
+                    }
+
+                    if (!imported.length) {
+                        showToast("Tidak ada baris nama yang valid ditemukan di kolom A.", "error");
+                        return;
+                    }
+
+                    studentDatabase = imported;
+                    renderStudentTable();
+                    updateAllSummaries();
+                    showToast(`Berhasil mengimpor ${imported.length} data mahasiswa dari file Excel!`);
+                } catch (err) {
+                    console.error(err);
+                    showToast("Gagal membaca file Excel. Pastikan format .xlsx, .xls, atau .csv valid.", "error");
+                }
+            };
+            reader.readAsArrayBuffer(file);
+            event.target.value = '';
+        }
+
+        function downloadExcelTemplate() {
+            const templateData = [
+                ["Nama", "NIM", "Kelas", "Keterangan (Opsional: isi Koor jika calon koordinator)"],
+                ["Raka Aditya Pratama", "2401001", "Kelas A", "Koor"],
+                ["Salsabila Putri Maharani", "2401002", "Kelas B", "Koor"],
+                ["Dimas Arya Nugraha", "2401003", "Kelas C", "Koor"],
+                ["Nadia Kusuma Wardani", "2401004", "Kelas T", "Koor"],
+                ["Ahmad Fauzi", "2401005", "Kelas A", "Anggota"],
+                ["Aisyah Rahma", "2401006", "Kelas A", "Anggota"],
+                ["Bagas Saputra", "2401007", "Kelas B", "Anggota"],
+                ["Bella Sintia", "2401008", "Kelas T", "Anggota"]
+            ];
+            const ws = XLSX.utils.aoa_to_sheet(templateData);
+            ws['!cols'] = [{ wch: 28 }, { wch: 15 }, { wch: 15 }, { wch: 45 }];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Data_Angkatan");
+            XLSX.writeFile(wb, "Template_Data_Mahasiswa_Nama_NIM_Kelas.xlsx");
+            showToast("Template Excel (Nama | NIM | Kelas) berhasil diunduh!");
+        }
+
+        function addManualRow(e) {
+            e.preventDefault();
+            const name = document.getElementById('manualName').value.trim();
+            const nim = document.getElementById('manualNim').value.trim() || '-';
+            const prevClass = document.getElementById('manualClass').value.trim() || 'Umum';
+            const isKoor = document.getElementById('manualIsKoor').checked;
+
+            if (!name) return;
+
+            studentDatabase.push({
+                id: Date.now() + Math.random(),
+                name,
+                nim,
+                nimParity: detectNimParity(nim),
+                prevClass,
+                isKoor
+            });
+
+            document.getElementById('manualName').value = '';
+            document.getElementById('manualNim').value = '';
+            document.getElementById('manualClass').value = '';
+            document.getElementById('manualIsKoor').checked = false;
+
+            renderStudentTable();
+            updateAllSummaries();
+            showToast(`"${name}" ditambahkan ke daftar.`);
+        }
+
+        function toggleKoorStatus(idx) {
+            studentDatabase[idx].isKoor = !studentDatabase[idx].isKoor;
+            renderStudentTable();
+            updateAllSummaries();
+        }
+
+        function deleteStudentRow(idx) {
+            studentDatabase.splice(idx, 1);
+            renderStudentTable();
+            updateAllSummaries();
+        }
+
+        function clearDatabase() {
+            studentDatabase = [];
+            finalClasses = [];
+            renderStudentTable();
+            updateAllSummaries();
+            document.getElementById('resultSectionWrapper').classList.add('hidden');
+            document.getElementById('docReadyDot').classList.add('hidden');
+            showToast("Seluruh database mahasiswa telah dikosongkan.");
+        }
+
+        function renderStudentTable() {
+            const tbody = document.getElementById('studentTableBody');
+            if (!studentDatabase.length) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-10 text-center text-slate-400">
+                            Belum ada data mahasiswa. Silakan unggah file Excel (.xlsx/.csv) dengan urutan kolom <strong>Nama, NIM, Kelas</strong>.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = studentDatabase.map((s, idx) => {
+                const parityTag = s.nimParity === 'odd'
+                    ? `<span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold text-[11px]">Ganjil</span>`
+                    : (s.nimParity === 'even'
+                        ? `<span class="px-2 py-0.5 rounded bg-teal-50 text-teal-700 font-semibold text-[11px]">Genap</span>`
+                        : `<span class="text-slate-400">-</span>`);
+
+                return `
+                    <tr class="${s.isKoor ? 'bg-gold-50/70' : 'hover:bg-slate-50'}">
+                        <td class="py-2 px-3 text-center text-slate-500">${idx + 1}</td>
+                        <td class="py-2 px-3 font-semibold text-gov-900">${s.name}</td>
+                        <td class="py-2 px-3 font-mono text-slate-700">${s.nim}</td>
+                        <td class="py-2 px-3">${parityTag}</td>
+                        <td class="py-2 px-3 text-slate-600">${s.prevClass}</td>
+                        <td class="py-2 px-3 text-center">
+                            <input type="checkbox" ${s.isKoor ? 'checked' : ''} onchange="toggleKoorStatus(${idx})" class="w-4 h-4 accent-gold-600 cursor-pointer">
+                        </td>
+                        <td class="py-2 px-3 text-center">
+                            <button onclick="deleteStudentRow(${idx})" class="text-rose-600 hover:text-rose-800 font-bold text-xs cursor-pointer" title="Hapus">✕</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 3. RINGKASAN & KONFIGURASI KELAS (TERMASUK KELAS T)
+        // =========================================================================
+        function getClassListConfiguration() {
+            const prefix = document.getElementById('settingClassPrefix').value.trim() || 'Kelas';
+            const rawCodes = document.getElementById('settingCustomCodes').value;
+            const codes = rawCodes.split(',').map(c => c.trim()).filter(Boolean);
+            const validCodes = codes.length >= 2 ? codes : ['A', 'B', 'C', 'T'];
+            return validCodes.map(code => {
+                if (code.toLowerCase().startsWith(prefix.toLowerCase())) return code;
+                return `${prefix} ${code}`;
+            });
+        }
+
+        function updateAllSummaries() {
+            const total = studentDatabase.length;
+            const koors = studentDatabase.filter(s => s.isKoor);
+            const members = studentDatabase.filter(s => !s.isKoor);
+            const odds = studentDatabase.filter(s => s.nimParity === 'odd').length;
+            const evens = studentDatabase.filter(s => s.nimParity === 'even').length;
+            const classTitles = getClassListConfiguration();
+
+            // Update Home KPI
+            document.getElementById('homeTotalAll').textContent = `${total} Orang`;
+            document.getElementById('homeNimRatio').textContent = `${odds} NIM Ganjil • ${evens} NIM Genap`;
+            document.getElementById('homeTotalKoor').textContent = `${koors.length} Orang`;
+            document.getElementById('homeClassSummary').textContent = `${classTitles.length} Kelas`;
+            document.getElementById('homeClassList').textContent = classTitles.join(', ');
+            document.getElementById('homeDocStatus').textContent = finalClasses.length ? 'Siap Diterbitkan ✓' : 'Belum Diproses';
+            document.getElementById('homeDocStatus').className = finalClasses.length
+                ? 'font-display font-bold text-base text-emerald-700 mt-1.5'
+                : 'font-display font-bold text-base text-slate-500 mt-1.5';
+
+            // Update Upload Page Badges
+            document.getElementById('tableTotalCount').textContent = total;
+            document.getElementById('tableKoorCount').textContent = koors.length;
+
+            // Update Process Page Badges
+            document.getElementById('processBadgeTotal').textContent = total;
+            document.getElementById('readyMemberCount').textContent = members.length;
+            document.getElementById('readyKoorCount').textContent = koors.length;
+        }
+
+        // =========================================================================
+        // 4. ALGORITMA DISTRIBUSI KELAS & KOORDINATOR
+        // =========================================================================
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function executeShuffle() {
+            const koors = studentDatabase.filter(s => s.isKoor);
+            const members = studentDatabase.filter(s => !s.isKoor);
+            const classTitles = getClassListConfiguration();
+            const classCount = classTitles.length;
+            const method = document.querySelector('input[name="splitMethod"]:checked').value;
+
+            if (members.length < classCount) {
+                showToast("Data mahasiswa belum mencukupi. Unggah data Excel atau muat data simulasi terlebih dahulu.", "error");
+                return;
+            }
+
+            const classes = classTitles.map(title => ({
+                name: title,
+                koor: null,
+                members: []
+            }));
+
+            // 1. Penempatan Koordinator Kelas (Khusus dari kandidat Koor)
+            const shuffledKoors = shuffleArray(koors);
+            const selectedKoors = shuffledKoors.slice(0, classCount);
+            const surplusKoors = shuffledKoors.slice(classCount);
+
+            if (method === 'nim_odd_even_split') {
+                const oddKoors = selectedKoors.filter(k => k.nimParity === 'odd');
+                const evenKoors = selectedKoors.filter(k => k.nimParity === 'even');
+                const otherKoors = selectedKoors.filter(k => k.nimParity === 'unknown');
+                [...oddKoors, ...otherKoors, ...evenKoors].forEach((k, idx) => {
+                    if (idx < classCount) classes[idx].koor = k;
+                });
+            } else {
+                selectedKoors.forEach((k, idx) => {
+                    classes[idx].koor = k;
+                });
+            }
+
+            const poolMembers = [...members, ...surplusKoors];
+
+            // 2. Pembagian Anggota
+            if (method === 'top_bottom_half') {
+                // Atas Setengah (50%) & Bawah Setengah (50%)
+                const midPoint = Math.ceil(poolMembers.length / 2);
+                const topHalf = shuffleArray(poolMembers.slice(0, midPoint));
+                const bottomHalf = shuffleArray(poolMembers.slice(midPoint));
+
+                topHalf.forEach((m, idx) => {
+                    classes[idx % classCount].members.push({ ...m, halfTag: 'Atas ½' });
+                });
+                bottomHalf.forEach((m, idx) => {
+                    const targetIdx = (idx + Math.floor(classCount / 2)) % classCount;
+                    classes[targetIdx].members.push({ ...m, halfTag: 'Bawah ½' });
+                });
+            }
+            else if (method === 'nim_odd_even_split') {
+                // Pisah Kelas NIM Ganjil & NIM Genap
+                const oddStudents = shuffleArray(poolMembers.filter(m => m.nimParity === 'odd'));
+                const evenStudents = shuffleArray(poolMembers.filter(m => m.nimParity === 'even'));
+                const unknownStudents = shuffleArray(poolMembers.filter(m => m.nimParity === 'unknown'));
+
+                const splitPoint = Math.ceil(classCount / 2);
+                const oddClassCount = Math.max(1, splitPoint);
+                const evenClassCount = Math.max(1, classCount - splitPoint);
+
+                oddStudents.forEach((m, idx) => classes[idx % oddClassCount].members.push(m));
+                evenStudents.forEach((m, idx) => classes[(splitPoint + (idx % evenClassCount)) % classCount].members.push(m));
+                unknownStudents.forEach((m, idx) => classes[idx % classCount].members.push(m));
+            }
+            else if (method === 'nim_odd_even_balanced') {
+                // Seimbang NIM Ganjil & Genap
+                const oddStudents = shuffleArray(poolMembers.filter(m => m.nimParity === 'odd'));
+                const evenStudents = shuffleArray(poolMembers.filter(m => m.nimParity === 'even'));
+                const unknownStudents = shuffleArray(poolMembers.filter(m => m.nimParity === 'unknown'));
+
+                let ptr = 0;
+                [...oddStudents, ...evenStudents, ...unknownStudents].forEach(m => {
+                    classes[ptr % classCount].members.push(m);
+                    ptr++;
+                });
+            }
+            else if (method === 'half_prev' || method === 'third_prev') {
+                const partsCount = method === 'half_prev' ? 2 : (parseInt(document.getElementById('fractionSubSelect').value, 10) || 3);
+                const groupsByPrevClass = {};
+                poolMembers.forEach(m => {
+                    const key = m.prevClass || 'Umum';
+                    if (!groupsByPrevClass[key]) groupsByPrevClass[key] = [];
+                    groupsByPrevClass[key].push(m);
+                });
+
+                let globalOffset = 0;
+                Object.keys(groupsByPrevClass).forEach((prevKey, groupIdx) => {
+                    const groupStudents = shuffleArray(groupsByPrevClass[prevKey]);
+                    const chunkSize = Math.ceil(groupStudents.length / partsCount);
+                    for (let p = 0; p < partsCount; p++) {
+                        const chunk = groupStudents.slice(p * chunkSize, (p + 1) * chunkSize);
+                        classes[(groupIdx + p + globalOffset) % classCount].members.push(...chunk);
+                    }
+                    globalOffset++;
+                });
+            }
+            else {
+                // Acak Murni
+                shuffleArray(poolMembers).forEach((m, idx) => {
+                    classes[idx % classCount].members.push(m);
+                });
+            }
+
+            classes.forEach(cls => {
+                cls.members = shuffleArray(cls.members);
+            });
+
+            finalClasses = classes;
+            document.getElementById('resultSectionWrapper').classList.remove('hidden');
+            document.getElementById('docReadyDot').classList.remove('hidden');
+            renderClassCards();
+            updateAllSummaries();
+            showToast(`Berhasil membagi ke ${classTitles.join(', ')} beserta Koordinator!`);
+        }
+
+        function renderClassCards() {
+            const grid = document.getElementById('classCardsGrid');
+            if (!finalClasses.length) return;
+
+            const query = document.getElementById('resultSearchInput').value.toLowerCase().trim();
+            grid.innerHTML = '';
+
+            finalClasses.forEach(cls => {
+                const allInClass = cls.koor ? [cls.koor, ...cls.members] : cls.members;
+                const oddCount = allInClass.filter(m => m.nimParity === 'odd').length;
+                const evenCount = allInClass.filter(m => m.nimParity === 'even').length;
+                const classMatch = query && cls.name.toLowerCase().includes(query);
+
+                const card = document.createElement('div');
+                card.className = `rounded-xl border ${classMatch ? 'border-gold-500 ring-2 ring-gold-400/40' : 'border-slate-300'} bg-white overflow-hidden shadow-sm flex flex-col`;
+
+                let html = `
+                    <div class="px-4 py-3 bg-gov-800 text-white flex items-center justify-between border-b-2 border-gold-500">
+                        <div>
+                            <h3 class="font-display font-bold text-sm sm:text-base tracking-wide uppercase">${cls.name}</h3>
+                            <p class="text-[11px] text-slate-300 mt-0.5">${oddCount} NIM Ganjil • ${evenCount} NIM Genap</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded bg-gold-500 text-gov-900 font-display font-extrabold text-xs">
+                            ${allInClass.length} Org
+                        </span>
+                    </div>
+                `;
+
+                if (cls.koor) {
+                    const koorMatch = query && (cls.koor.name.toLowerCase().includes(query) || cls.koor.nim.includes(query));
+                    html += `
+                        <div class="px-4 py-2.5 bg-gold-50 border-b border-gold-200 flex items-center justify-between gap-2 ${koorMatch ? 'ring-2 ring-gold-500' : ''}">
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-gold-700 block">Koordinator Kelas (${cls.koor.nim})</span>
+                                <span class="font-bold text-sm text-gov-900 truncate block">${cls.koor.name}</span>
+                            </div>
+                            <span class="shrink-0 px-2 py-0.5 rounded bg-gov-800 text-gold-400 text-[10px] font-bold">KOOR</span>
+                        </div>
+                    `;
+                }
+
+                html += `<ul class="divide-y divide-slate-100 p-2 flex-1">`;
+                cls.members.forEach((m, idx) => {
+                    const isMatch = query && (m.name.toLowerCase().includes(query) || m.nim.includes(query));
+                    const parityBadge = m.nimParity === 'odd'
+                        ? `<span class="text-[9px] font-bold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">Ganjil</span>`
+                        : (m.nimParity === 'even' ? `<span class="text-[9px] font-bold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded">Genap</span>` : '');
+                    const halfBadge = m.halfTag ? `<span class="text-[9px] font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">${m.halfTag}</span>` : '';
+
+                    html += `
+                        <li class="px-2 py-1.5 flex items-center justify-between gap-2 text-xs ${isMatch ? 'bg-gold-100 rounded-lg font-bold text-gov-900' : 'text-slate-800'}">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="text-[11px] text-slate-400 w-5 text-right shrink-0">${idx + 1}.</span>
+                                <div class="min-w-0">
+                                    <span class="truncate block font-medium">${m.name}</span>
+                                    <span class="text-[10px] font-mono text-slate-500 block">${m.nim} • Asal: ${m.prevClass}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                ${halfBadge}
+                                ${parityBadge}
+                            </div>
+                        </li>
+                    `;
+                });
+                html += `</ul>`;
+                card.innerHTML = html;
+                grid.appendChild(card);
+            });
+        }
+
+        // =========================================================================
+        // 5. DOKUMEN SK & EKSPOR (WORD, EXCEL, WHATSAPP)
+        // =========================================================================
+        function updateDocumentPreview() {
+            document.getElementById('previewInstitution').textContent = document.getElementById('docInstitution').value;
+            document.getElementById('previewTitle').textContent = document.getElementById('docTitle').value;
+            document.getElementById('previewSemester').textContent = document.getElementById('docSemester').value;
+            document.getElementById('previewNotes').textContent = document.getElementById('docNotes').value;
+            document.getElementById('previewKomtingName').textContent = document.getElementById('docKomtingName').value;
+
+            const today = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            document.getElementById('previewDate').textContent = `Ditetapkan pada: ${today}`;
+
+            const container = document.getElementById('documentClassesContainer');
+            if (!finalClasses.length) return;
+
+            let html = `<div class="grid grid-cols-1 md:grid-cols-2 gap-5">`;
+            finalClasses.forEach(cls => {
+                html += `
+                    <div class="border border-slate-400 rounded-lg overflow-hidden break-inside-avoid">
+                        <div class="bg-gov-800 text-white px-4 py-2 border-b-2 border-gold-500 flex justify-between items-center">
+                            <span class="font-display font-bold text-xs sm:text-sm uppercase tracking-wider">${cls.name}</span>
+                            <span class="text-[11px] text-gold-400 font-semibold">${cls.members.length + (cls.koor ? 1 : 0)} Mahasiswa</span>
+                        </div>
+                        <div class="p-3.5 text-xs space-y-2.5">
+                            <div class="bg-gold-50 border border-gold-300 rounded px-3 py-2">
+                                <span class="text-[10px] font-bold uppercase text-gold-700 block">Koordinator Kelas (Koor):</span>
+                                <span class="font-bold text-gov-900 text-xs">${cls.koor ? `${cls.koor.name} (${cls.koor.nim})` : '-'}</span>
+                            </div>
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-300 text-[11px] text-slate-600 bg-slate-50">
+                                        <th class="py-1 px-1 w-7">No</th>
+                                        <th class="py-1 px-1">Nama Mahasiswa</th>
+                                        <th class="py-1 px-1 text-right">NIM</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200">
+                                    ${cls.members.map((m, i) => `
+                                        <tr>
+                                            <td class="py-1 px-1 text-slate-500">${i + 1}.</td>
+                                            <td class="py-1 px-1 font-medium text-slate-900">${m.name}</td>
+                                            <td class="py-1 px-1 font-mono text-[11px] text-slate-600 text-right">${m.nim}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        function exportToWordDoc() {
+            if (!finalClasses.length) {
+                showToast("Belum ada data kelas untuk diekspor ke Word.", "error");
+                return;
+            }
+            updateDocumentPreview();
+            const inst = document.getElementById('docInstitution').value;
+            const title = document.getElementById('docTitle').value;
+            const sem = document.getElementById('docSemester').value;
+            const notes = document.getElementById('docNotes').value;
+            const komting = document.getElementById('docKomtingName').value;
+            const today = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+            let tablesHTML = '';
+            finalClasses.forEach(cls => {
+                tablesHTML += `
+                    <h3 style="margin-top:18px; margin-bottom:6px; font-family:Arial,sans-serif; color:#102a43; text-transform:uppercase;">${cls.name} (Total: ${cls.members.length + (cls.koor ? 1 : 0)} Mahasiswa)</h3>
+                    <p style="margin:0 0 8px 0; font-family:Arial,sans-serif; font-size:10.5pt; background:#fffbeb; padding:6px 10px; border-left:4px solid #d97706;">
+                        <strong>Koordinator Kelas (Koor):</strong> ${cls.koor ? `${cls.koor.name} (NIM: ${cls.koor.nim})` : '-'}
+                    </p>
+                    <table border="1" cellspacing="0" cellpadding="5" style="width:100%; border-collapse:collapse; font-family:Arial,sans-serif; font-size:10pt; margin-bottom:14px;">
+                        <thead>
+                            <tr style="background-color:#102a43; color:#ffffff;">
+                                <th style="width:35px; text-align:center;">No</th>
+                                <th style="text-align:left;">Nama Lengkap Mahasiswa</th>
+                                <th style="width:120px; text-align:left;">NIM</th>
+                                <th style="width:100px; text-align:center;">Asal Kelas</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${cls.members.map((m, idx) => `
+                                <tr>
+                                    <td style="text-align:center;">${idx + 1}</td>
+                                    <td>${m.name}</td>
+                                    <td>${m.nim}</td>
+                                    <td style="text-align:center;">${m.prevClass}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            });
+
+            const docHTML = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><meta charset='utf-8'><title>${title}</title></head>
+                <body style="font-family:Arial,sans-serif; line-height:1.5; color:#102a43;">
+                    <div style="text-align:center; border-bottom:3px solid #102a43; padding-bottom:12px; margin-bottom:20px;">
+                        <div style="font-size:11pt; font-weight:bold; color:#243b53; letter-spacing:1px;">${inst}</div>
+                        <div style="font-size:14pt; font-weight:bold; margin-top:4px;">${title}</div>
+                        <div style="font-size:10.5pt; color:#486581; margin-top:2px;">${sem}</div>
+                    </div>
+                    <p style="font-size:10.5pt;">Assalamu'alaikum Warahmatullahi Wabarakatuh / Salam Sejahtera,</p>
+                    <p style="font-size:10.5pt;">Berikut disampaikan surat penetapan pembagian kelas beserta Koordinator Kelas (Koor) angkatan:</p>
+                    ${tablesHTML}
+                    <div style="margin-top:20px; padding:10px; background:#f0f4f8; border-left:4px solid #102a43; font-size:10pt;">
+                        <strong>Instruksi & Ketentuan Resmi:</strong><br/>${notes}
+                    </div>
+                    <div style="margin-top:35px; text-align:right; font-size:10.5pt;">
+                        <p style="margin:0;">Ditetapkan pada: ${today}</p>
+                        <p style="margin:4px 0 50px 0;"><strong>Komandan Tingkat Angkatan,</strong></p>
+                        <p style="margin:0; text-decoration:underline; font-weight:bold;">${komting}</p>
+                    </div>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob(['\ufeff', docHTML], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'SK_Penetapan_Kelas_Angkatan.doc';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast("Dokumen Word (.doc) resmi berhasil diunduh!");
+        }
+
+        function exportResultExcel() {
+            if (!finalClasses.length) return;
+            const rows = [["Kelas Baru", "Jabatan", "No", "Nama", "NIM", "Kelas Sebelumnya"]];
+            finalClasses.forEach(cls => {
+                if (cls.koor) {
+                    rows.push([cls.name, "Koordinator Kelas (Koor)", 0, cls.koor.name, cls.koor.nim, cls.koor.prevClass]);
+                }
+                cls.members.forEach((m, i) => {
+                    rows.push([cls.name, "Anggota", i + 1, m.name, m.nim, m.prevClass]);
+                });
+            });
+            const ws = XLSX.utils.aoa_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Hasil_Pembagian_Kelas");
+            XLSX.writeFile(wb, "Hasil_Distribusi_Kelas_Angkatan.xlsx");
+            showToast("File Excel (.xlsx) hasil pembagian berhasil diunduh!");
+        }
+
+        function copyWhatsAppText() {
+            if (!finalClasses.length) {
+                showToast("Belum ada hasil kelas untuk disalin.", "error");
+                return;
+            }
+            const title = document.getElementById('docTitle').value;
+            const sem = document.getElementById('docSemester').value;
+            const notes = document.getElementById('docNotes').value;
+            const komting = document.getElementById('docKomtingName').value;
+
+            let text = `🏛️ *${title}*\n_${sem}_\n\n`;
+            finalClasses.forEach(cls => {
+                text += `*📌 ${cls.name.toUpperCase()}*\n`;
+                text += `🎖️ *Koor Kelas:* ${cls.koor ? `${cls.koor.name} (${cls.koor.nim})` : '-'}\n`;
+                text += `📋 *Daftar Anggota:*\n`;
+                cls.members.forEach((m, i) => {
+                    text += `${i + 1}. ${m.name} (${m.nim})\n`;
+                });
+                text += `\n`;
+            });
+            text += `📌 *Instruksi:* ${notes}\n\nHormat kami,\n*${komting}*`;
+
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast("Pengumuman WhatsApp berhasil disalin!");
+        }
+
+        // =========================================================================
+        // 6. DATA SIMULASI
+        // =========================================================================
+        function populateSimulationDataset() {
+            const raw = [
+                ["Raka Aditya Pratama", "2401001", "Kelas A", true],
+                ["Salsabila Putri Maharani", "2401002", "Kelas B", true],
+                ["Dimas Arya Nugraha", "2401003", "Kelas C", true],
+                ["Nadia Kusuma Wardani", "2401004", "Kelas T", true],
+                ["Ahmad Fauzi", "2401005", "Kelas A", false],
+                ["Aisyah Rahma", "2401006", "Kelas A", false],
+                ["Bagas Saputra", "2401007", "Kelas A", false],
+                ["Bella Sintia", "2401008", "Kelas A", false],
+                ["Cahyo Nugroho", "2401009", "Kelas B", false],
+                ["Citra Lestari", "2401010", "Kelas B", false],
+                ["Deni Setiawan", "2401011", "Kelas B", false],
+                ["Dina Mariana", "2401012", "Kelas B", false],
+                ["Eko Prasetyo", "2401013", "Kelas C", false],
+                ["Elsa Novita", "2401014", "Kelas C", false],
+                ["Fajar Shodiq", "2401015", "Kelas C", false],
+                ["Fitriani Nur", "2401016", "Kelas C", false],
+                ["Gilang Ramadhan", "2401017", "Kelas T", false],
+                ["Gita Permata", "2401018", "Kelas T", false],
+                ["Hendra Wijaya", "2401019", "Kelas T", false],
+                ["Hana Pertiwi", "2401020", "Kelas T", false]
+            ];
+
+            studentDatabase = raw.map((r, i) => ({
+                id: i + 1,
+                name: r[0],
+                nim: r[1],
+                nimParity: detectNimParity(r[1]),
+                prevClass: r[2],
+                isKoor: r[3]
+            }));
+            renderStudentTable();
+            updateAllSummaries();
+        }
+
+        function loadSampleDataOnly() {
+            populateSimulationDataset();
+            showToast("Data simulasi (urutan Nama | NIM | Kelas) berhasil dimuat!");
+        }
+
+        function loadSampleDataAndGo() {
+            populateSimulationDataset();
+            switchPage('process');
+            executeShuffle();
+        }
+
+        // Inisialisasi awal pada Halaman Home
+        updateAllSummaries();
+    </script>
+</body>
+</html>
