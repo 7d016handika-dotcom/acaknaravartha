@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIPKA — BPH Angkatan 2026 Naravartha | IKM FKM Universitas Jember</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SheetJS untuk baca & unduh template Excel (.xlsx) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Google Fonts: Fraunces (Bold Display) & Plus Jakarta Sans (Tebal & Berisi) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800;9..144,900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Fraunces"', 'Georgia', 'serif']
+                    },
+                    colors: {
+                        ikn: {
+                            50: '#fdf4ff',
+                            100: '#fae8ff',
+                            200: '#f5d0fe',
+                            600: '#c026d3',
+                            700: '#a21caf',
+                            800: '#86198f',
+                            900: '#701a75',
+                            950: '#4a044e',
+                            gold: '#f472b6',
+                            goldLight: '#fbcfe8',
+                            flame: '#e879f9',
+                            aqua: '#d946ef'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html {
+            font-size: 16px;
+        }
+        body {
+            background-color: #fdf8fc;
+            color: #4a044e;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        /* Latar nuansa lembut feminin: plum orchid, rose blush & champagne */
+        .ikn-hero-bg {
+            background-color: #4a044e;
+            background-image:
+                radial-gradient(circle at 18% 22%, rgba(244, 114, 182, 0.28), transparent 46%),
+                radial-gradient(circle at 82% 25%, rgba(217, 70, 239, 0.30), transparent 48%),
+                radial-gradient(circle at 50% 85%, rgba(251, 207, 232, 0.22), transparent 55%),
+                radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
+        }
+        .nav-step-active {
+            background: linear-gradient(135deg, #701a75 0%, #a21caf 55%, #db2777 100%);
+            color: #fff1f2;
+            border: 1px solid rgba(244, 114, 182, 0.55);
+            box-shadow: 0 6px 18px rgba(162, 28, 175, 0.22);
+        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html {
+            font-size: 16px;
+        }
+        body {
+            background-color: #faf7fa;
+            color: #3b0764;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 500;
+            -webkit-font-smoothing: antialiased;
+        }
+        .font-display {
+            font-weight: 800 !important;
+            letter-spacing: -0.02em;
+        }
+        /* Latar solid elegan tanpa orb cahaya atau pola generik */
+        .ikn-hero-bg {
+            background: linear-gradient(160deg, #4a044e 0%, #6b1463 100%);
+        }
+        .nav-step-active {
+            background-color: #701a75;
+            color: #ffffff;
+            border: 1px solid #86198f;
+            font-weight: 700;
+        }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slotPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        @keyframes loadingSweep {
+            0% { width: 12%; }
+            55% { width: 78%; }
+            100% { width: 100%; }
+        }
+        .page-panel {
+            animation: fadeSlideUp 0.25s ease-out both;
+        }
+        .stagger-item {
+            animation: fadeSlideUp 0.3s ease-out both;
+        }
+        .btn-press {
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        .slot-rolling {
+            animation: slotPulse 0.18s ease-in-out infinite;
+            border-color: #f472b6 !important;
+        }
+        #loginLoadingBar {
+            animation: loadingSweep 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        /* Tata Naskah Dinas Resmi SK (Times New Roman & A4) */
+        .sk-formal-paper {
+            font-family: 'Times New Roman', Times, serif !important;
+            color: #000000 !important;
+            line-height: 1.45;
+        }
+        .sk-formal-paper * {
+            font-family: 'Times New Roman', Times, serif !important;
+        }
+        /* Pengaturan Cetak PDF Formal Standar A4 */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 2cm 2cm 2cm 2.5cm;
+            }
+            body {
+                background: #ffffff !important;
+            }
+            body * {
+                visibility: hidden;
+            }
+            #skPrintArea, #skPrintArea * {
+                visibility: visible;
+            }
+            #skPrintArea {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .sk-page-break {
+                page-break-before: always;
+                break-before: page;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Gerbang Masuk Portal (Login Dasbor SIPKA) -->
+    <div id="portalLoginGate" role="dialog" aria-modal="true" aria-labelledby="loginTitle" class="fixed inset-0 z-50 ikn-hero-bg flex items-center justify-center p-4 sm:p-6 overflow-y-auto transition-opacity duration-300">
+        <div class="w-full max-w-md bg-ikn-950 border border-ikn-700 rounded-xl shadow-2xl text-white overflow-hidden">
+
+            <!-- Pita Ornamen Dekoratif Atas -->
+            <div class="h-1.5 w-full bg-gradient-to-r from-ikn-800 via-ikn-gold to-ikn-800"></div>
+
+            <div class="p-6 sm:p-8 flex flex-col justify-center">
+                <div id="loginFormContainer" class="space-y-6">
+                    <div class="space-y-2 border-b border-ikn-800 pb-5 text-center flex flex-col items-center">
+                        <div class="flex items-center justify-center gap-2 w-full">
+                            <span class="h-px w-8 bg-ikn-700"></span>
+                            <span class="px-3 py-0.5 rounded bg-ikn-900 border border-ikn-700 text-[10px] font-bold uppercase tracking-widest text-ikn-goldLight">
+                                BPH Naravartha ’26
+                            </span>
+                            <span class="h-px w-8 bg-ikn-700"></span>
+                        </div>
+                        <h1 id="loginTitle" class="font-display font-bold text-2xl sm:text-3xl tracking-tight text-white pt-1">
+                            SIPKA <span class="text-ikn-goldLight">Naravartha</span>
+                        </h1>
+                        <p class="text-[11px] text-ikn-200/80 max-w-xs mx-auto leading-relaxed">
+                            Program Studi Ilmu Kesehatan Masyarakat · FKM Universitas Jember
+                        </p>
+                    </div>
+
+                    <form id="portalLoginForm" onsubmit="handlePortalLogin(event)" class="space-y-4">
+                        <div>
+                            <label for="loginUsername" class="block text-[11px] font-semibold uppercase tracking-wider text-ikn-200 mb-1.5">Username Pengurus</label>
+                            <input id="loginUsername" type="text" required autocomplete="username" placeholder="Masukkan username"
+                                class="w-full bg-ikn-900 border border-ikn-700 focus:border-ikn-gold rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-ikn-200/40 outline-none transition disabled:opacity-50 disabled:cursor-not-allowed">
+                        </div>
+
+                        <div>
+                            <label for="loginPassword" class="block text-[11px] font-semibold uppercase tracking-wider text-ikn-200 mb-1.5">Kata Sandi</label>
+                            <div class="relative">
+                                <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Masukkan kata sandi"
+                                    class="w-full bg-ikn-900 border border-ikn-700 focus:border-ikn-gold rounded-lg px-3.5 py-2.5 pr-16 text-sm text-white placeholder-ikn-200/40 outline-none transition disabled:opacity-50 disabled:cursor-not-allowed">
+                                <button type="button" onclick="togglePasswordVisibility()" id="togglePwdBtn"
+                                    class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-ikn-goldLight hover:text-white px-2 py-1 rounded cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                                    Lihat
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="loginErrorBox" role="alert" class="hidden rounded-lg bg-rose-950 border border-rose-500/70 px-3.5 py-2.5 text-xs text-rose-200 font-medium">
+                            Username atau kata sandi tidak sesuai.
+                        </div>
+
+                        <button id="loginSubmitBtn" type="submit" class="btn-press w-full py-3 rounded-lg bg-pink-300 hover:bg-pink-200 text-ikn-950 font-sans font-bold text-xs uppercase tracking-wider cursor-pointer disabled:bg-slate-600 disabled:text-slate-300 disabled:cursor-not-allowed">
+                            Masuk ke Dasbor SIPKA
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Animasi Loading Saat Verifikasi Berhasil -->
+                <div id="loginLoadingContainer" role="status" aria-live="polite" class="hidden py-10 text-center space-y-4">
+                    <div class="w-12 h-12 mx-auto rounded-lg border-2 border-ikn-gold/30 border-t-ikn-gold animate-spin"></div>
+                    <div class="space-y-1">
+                        <h2 class="font-display font-bold text-lg text-white">Memuat Dasbor SIPKA...</h2>
+                        <p id="loginLoadingSubtitle" class="text-xs text-ikn-200">Memverifikasi akses Naravartha 2026</p>
+                    </div>
+                    <div class="w-full h-1.5 bg-ikn-900 rounded overflow-hidden border border-ikn-800">
+                        <div id="loginLoadingBar" class="h-full bg-ikn-gold"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Garis Aksen Atas -->
+    <div class="h-1 w-full bg-ikn-800"></div>
+
+    <!-- Header & Navigasi Utama -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <button onclick="navigateTo('home')" class="text-left group cursor-pointer focus:outline-none">
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-ikn-950 text-ikn-goldLight font-display font-bold text-xs tracking-wider">SIPKA</span>
+                    <span class="text-xs font-bold text-ikn-900 uppercase tracking-wider">BPH Angkatan 2026 · Naravartha</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-0.5">Jurusan Ilmu Kesehatan Masyarakat · FKM Universitas Jember</p>
+            </button>
+
+            <nav aria-label="Menu Utama" class="flex flex-wrap items-center gap-1.5">
+                <button id="nav-home" onclick="navigateTo('home')" class="nav-step-active px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition">
+                    Beranda
+                </button>
+                <button id="nav-data" onclick="navigateTo('data')" class="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-ikn-50 cursor-pointer transition">
+                    01 · Data Mahasiswa
+                </button>
+                <button id="nav-draw" onclick="navigateTo('draw')" class="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-ikn-50 cursor-pointer transition">
+                    02 · Undian Pasangan
+                </button>
+                <button id="nav-dist" onclick="navigateTo('dist')" class="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-ikn-50 cursor-pointer transition">
+                    03 · Pembagian Kelas
+                </button>
+                <button id="nav-doc" onclick="navigateTo('doc')" class="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-ikn-50 cursor-pointer transition">
+                    04 · SK & Pengumuman
+                </button>
+                <button onclick="lockPortalSession()" title="Kunci kembali portal" class="ml-1 px-3 py-1.5 rounded-md text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer transition">
+                    Keluar
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- =========================================================
+             HALAMAN 0: BERANDA
+             ========================================================= -->
+        <section id="page-home" class="page-panel space-y-6">
+            <!-- Hero Banner Interaktif -->
+            <div id="heroLandingCard" role="button" tabindex="0" onclick="revealHomeContent()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();revealHomeContent();}"
+                class="ikn-hero-bg rounded-xl p-8 sm:p-14 min-h-[54vh] flex flex-col items-center justify-center text-center border border-ikn-800 shadow-sm cursor-pointer">
+                <span class="inline-block px-3 py-1 rounded bg-ikn-950/70 border border-ikn-700 text-[11px] font-bold uppercase tracking-widest text-ikn-goldLight mb-4">
+                    BPH Angkatan 2026 Naravartha · Jurusan Ilmu Kesehatan Masyarakat FKM UNEJ
+                </span>
+                <h2 class="font-display font-bold text-3xl sm:text-5xl text-white tracking-tight leading-[1.15] max-w-3xl select-none">
+                    Distribusi Kelas Angkatan <span class="text-ikn-goldLight italic">Terstruktur & Transparan.</span>
+                </h2>
+                <p id="heroClickHint" class="text-xs text-ikn-200 mt-4">Klik atau tekan Enter untuk membuka ringkasan & alur kerja portal</p>
+            </div>
+
+            <!-- Ringkasan & Alur Kerja (Terbuka saat Hero diklik atau langsung diakses) -->
+            <div id="homeDetailsContainer" class="hidden space-y-6">
+                <!-- Baris Metrik Utama -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="stagger-item bg-white border border-slate-200 rounded-lg p-5">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Database Mahasiswa</span>
+                        <div class="mt-2 flex items-baseline justify-between">
+                            <span id="summaryTotalStudents" class="font-display font-bold text-3xl text-ikn-950">0</span>
+                            <span class="text-xs font-semibold text-ikn-800 bg-ikn-50 border border-ikn-200 px-2 py-0.5 rounded">Aktif</span>
+                        </div>
+                    </div>
+
+                    <div class="stagger-item bg-white border border-slate-200 rounded-lg p-5" style="animation-delay:0.05s">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Kandidat Koor Kelas</span>
+                        <div class="mt-2 flex items-baseline justify-between">
+                            <span id="summaryTotalKoor" class="font-display font-bold text-3xl text-ikn-950">0</span>
+                            <span class="text-xs font-semibold text-rose-800 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded">Siap Pilih</span>
+                        </div>
+                    </div>
+
+                    <div class="stagger-item bg-white border border-slate-200 rounded-lg p-5" style="animation-delay:0.1s">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Formasi Kelas Tetap</span>
+                        <div class="mt-2 flex items-baseline justify-between">
+                            <span class="font-display font-bold text-2xl text-ikn-950">A · B · C · D · E</span>
+                            <span class="text-xs font-semibold text-ikn-800 bg-ikn-50 border border-ikn-200 px-2 py-0.5 rounded">5 Rombel</span>
+                        </div>
+                    </div>
+
+                    <div class="stagger-item bg-white border border-slate-200 rounded-lg p-5" style="animation-delay:0.15s">
+                        <label for="academicYearInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Periode Akademik</label>
+                        <input id="academicYearInput" type="text" value="Semester Genap 2025/2026" oninput="syncAcademicPeriod()"
+                            class="mt-2 w-full bg-slate-50 border border-slate-300 rounded-md px-3 py-1.5 text-sm font-bold text-ikn-950 focus:border-ikn-700 outline-none">
+                    </div>
+                </div>
+
+                <!-- 4 Tahap Alur Kerja -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="stagger-item bg-white border border-slate-200 rounded-lg p-5 flex flex-col justify-between gap-4" style="animation-delay:0.08s">
+                        <div class="space-y-2">
+                            <span class="inline-block px-2 py-0.5 rounded bg-ikn-950 text-ikn-goldLight font-sans font-bold text-[11px]">TAHAP 01</span>
+                            <h3 class="font-display font-bold text-lg text-ikn-950">Data Mahasiswa</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">Impor data Excel (.xlsx), muat data simulasi 50 mahasiswa, atau kelola kandidat koordinator kelas.</p>
+                        </div>
+                        <button onclick="navigateTo('data')" class="btn-press w-full py-2 rounded-md bg-ikn-50 hover:bg-ikn-100 text-ikn-900 font-bold text-xs cursor-pointer border border-ikn-200">
+                            Buka Data Mahasiswa →
+                        </button>
+                    </div>
+
+                    <div class="stagger-item bg-white border border-slate-200 rounded-lg p-5 flex flex-col justify-between gap-4" style="animation-delay:0.12s">
+                        <div class="space-y-2">
+                            <span class="inline-block px-2 py-0.5 rounded bg-ikn-950 text-ikn-goldLight font-sans font-bold text-[11px]">TAHAP 02</span>
+                            <h3 class="font-display font-bold text-lg text-ikn-950">Undian Pasangan Kelas</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">Panggung undian acak berbasis Crypto-Random anti-duplikat untuk pasangan 2 kelas asal (siap rekam layar).</p>
+                        </div>
+                        <button onclick="navigateTo('draw')" class="btn-press w-full py-2 rounded-md bg-ikn-50 hover:bg-ikn-100 text-ikn-900 font-bold text-xs cursor-pointer border border-ikn-200">
+                            Mulai Arena Undian →
+                        </button>
+                    </div>
+
+                    <div class="stagger-item bg-white border border-slate-200 rounded-lg p-5 flex flex-col justify-between gap-4" style="animation-delay:0.16s">
+                        <div class="space-y-2">
+                            <span class="inline-block px-2 py-0.5 rounded bg-ikn-950 text-ikn-goldLight font-sans font-bold text-[11px]">TAHAP 03</span>
+                            <h3 class="font-display font-bold text-lg text-ikn-950">Pembagian Kelas</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">Eksekusi penggabungan 2 kelas pasangan dengan 4 pilihan metode bagi, pengaturan kuota, dan pindah kelas manual.</p>
+                        </div>
+                        <button onclick="navigateTo('dist')" class="btn-press w-full py-2 rounded-md bg-ikn-50 hover:bg-ikn-100 text-ikn-900 font-bold text-xs cursor-pointer border border-ikn-200">
+                            Proses Pembagian Kelas →
+                        </button>
+                    </div>
+
+                    <div class="stagger-item bg-white border border-slate-200 rounded-lg p-5 flex flex-col justify-between gap-4" style="animation-delay:0.2s">
+                        <div class="space-y-2">
+                            <span class="inline-block px-2 py-0.5 rounded bg-ikn-950 text-ikn-goldLight font-sans font-bold text-[11px]">TAHAP 04</span>
+                            <h3 class="font-display font-bold text-lg text-ikn-950">SK & Pengumuman</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">Pratinjau Surat Keputusan resmi dengan pengesahan Komandan Tingkat, Wakomting 1 & 2, ekspor Excel & PDF.</p>
+                        </div>
+                        <button onclick="navigateTo('doc')" class="btn-press w-full py-2 rounded-md bg-ikn-50 hover:bg-ikn-100 text-ikn-900 font-bold text-xs cursor-pointer border border-ikn-200">
+                            Terbitkan Dokumen SK →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             HALAMAN 1: DATA MAHASISWA
+             ========================================================= -->
+        <section id="page-data" class="page-panel hidden space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-widest text-ikn-700">Tahap 01 · Basis Data Angkatan</span>
+                    <h2 class="font-display font-bold text-2xl text-ikn-950">Manajemen Data Mahasiswa (Kelas A – E)</h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="downloadExcelTemplate()" class="btn-press px-3.5 py-2 rounded-md bg-white hover:bg-ikn-50 border border-slate-300 text-xs font-bold text-ikn-900 cursor-pointer">
+                        Unduh Template Excel
+                    </button>
+                    <label class="btn-press px-3.5 py-2 rounded-md bg-ikn-900 hover:bg-ikn-800 text-white text-xs font-bold cursor-pointer">
+                        Unggah File Excel (.xlsx)
+                        <input type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)" class="hidden">
+                    </label>
+                    <button onclick="loadSampleExcelData()" class="btn-press px-3.5 py-2 rounded-md bg-pink-200 hover:bg-pink-300 text-ikn-950 text-xs font-bold cursor-pointer">
+                        Muat Data Simulasi (50 Mhs)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tambah Mahasiswa Manual -->
+            <form onsubmit="addManualStudent(event)" class="bg-white border border-slate-200 rounded-lg p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+                <div class="lg:col-span-2">
+                    <label for="manualName" class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Lengkap Mahasiswa</label>
+                    <input id="manualName" type="text" required placeholder="Contoh: Rania Khairunnisa"
+                        class="w-full bg-slate-50 border border-slate-300 rounded-md px-3 py-2 text-xs font-medium outline-none focus:border-ikn-700">
+                </div>
+                <div>
+                    <label for="manualNim" class="block text-[11px] font-semibold text-slate-600 mb-1">NIM</label>
+                    <input id="manualNim" type="text" required placeholder="242110101051"
+                        class="w-full bg-slate-50 border border-slate-300 rounded-md px-3 py-2 text-xs font-mono outline-none focus:border-ikn-700">
+                </div>
+                <div>
+                    <label for="manualOriginClass" class="block text-[11px] font-semibold text-slate-600 mb-1">Kelas Asal</label>
+                    <select id="manualOriginClass" class="w-full bg-slate-50 border border-slate-300 rounded-md px-3 py-2 text-xs font-bold outline-none">
+                        <option value="A">Kelas A</option>
+                        <option value="B">Kelas B</option>
+                        <option value="C">Kelas C</option>
+                        <option value="D">Kelas D</option>
+                        <option value="E">Kelas E</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                        <input id="manualIsKoor" type="checkbox" class="rounded text-ikn-700">
+                        Kandidat Koor
+                    </label>
+                    <button type="submit" class="btn-press ml-auto px-4 py-2 rounded-md bg-ikn-950 hover:bg-ikn-800 text-ikn-goldLight text-xs font-bold cursor-pointer">
+                        + Tambah
+                    </button>
+                </div>
+            </form>
+
+            <!-- Filter & Tabel Data Mahasiswa -->
+            <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+                <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input id="studentSearchInput" type="text" oninput="renderStudentTable()" placeholder="Cari nama atau NIM..."
+                            class="bg-white border border-slate-300 rounded-md px-3 py-1.5 text-xs w-56 outline-none focus:border-ikn-700">
+                        <select id="studentOriginFilter" onchange="renderStudentTable()" class="bg-white border border-slate-300 rounded-md px-3 py-1.5 text-xs font-semibold outline-none">
+                            <option value="ALL">Semua Kelas Asal</option>
+                            <option value="A">Asal Kelas A</option>
+                            <option value="B">Asal Kelas B</option>
+                            <option value="C">Asal Kelas C</option>
+                            <option value="D">Asal Kelas D</option>
+                            <option value="E">Asal Kelas E</option>
+                        </select>
+                    </div>
+                    <span id="studentTableCountBadge" class="text-xs font-bold text-ikn-900">Menampilkan 0 mahasiswa</span>
+                </div>
+                <div class="overflow-x-auto max-h-[420px]">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead class="bg-ikn-950 text-white sticky top-0">
+                            <tr>
+                                <th class="py-2.5 px-3 font-bold w-12 text-center">No</th>
+                                <th class="py-2.5 px-3 font-bold">Nama Lengkap Mahasiswa</th>
+                                <th class="py-2.5 px-3 font-bold w-36">NIM</th>
+                                <th class="py-2.5 px-3 font-bold w-28 text-center">Kelas Asal</th>
+                                <th class="py-2.5 px-3 font-bold w-36 text-center">Kandidat Koor</th>
+                                <th class="py-2.5 px-3 font-bold w-24 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentTableBody" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             HALAMAN 2: ARENA UNDIAN PASANGAN KELAS (SIAP SCREEN RECORD)
+             ========================================================= -->
+        <section id="page-draw" class="page-panel hidden space-y-6">
+                    <!-- TABEL DAFTAR ANGGOTA & KOORDINATOR KELAS (Formal Hitam-Putih Terkunci) -->
+                    <div id="docClassTablesContainer" style="margin-top: 10px; margin-bottom: 18px;"></div>
+
+                    <!-- BLOK PENGESAHAN RESMI (Tabel Presisi agar Tidak Bergeser di Word) -->
+                    <table style="width: 100%; border-collapse: collapse; font-size: 11pt; margin-top: 14px; page-break-inside: avoid;">
+                        <tr>
+                            <td style="width: 50%;">&nbsp;</td>
+                            <td style="width: 50%; text-align: left; padding-left: 24px; padding-bottom: 12px;">
+                                Ditetapkan di : Jember<br>
+                                Pada tanggal &nbsp;: <span id="docCityDate" style="font-weight: bold;">22 Desember 2026</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width: 50%; text-align: center; vertical-align: top; padding-top: 6px;">
+                                Mengetahui,<br>
+                                <strong>Wakil Komandan Tingkat I</strong>
+                                <div style="height: 60px;">&nbsp;</div>
+                                <span id="docWakomting1Name" style="font-weight: bold; text-decoration: underline;">Nabila Putri Maharani</span><br>
+                                NIM. <span id="docWakomting1Nim">242110101015</span>
+                            </td>
+                            <td style="width: 50%; text-align: center; vertical-align: top; padding-top: 6px;">
+                                Mengetahui,<br>
+                                <strong>Wakil Komandan Tingkat II</strong>
+                                <div style="height: 60px;">&nbsp;</div>
+                                <span id="docWakomting2Name" style="font-weight: bold; text-decoration: underline;">Dimas Arya Saputra</span><br>
+                                NIM. <span id="docWakomting2Nim">242110101028</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" style="text-align: center; vertical-align: top; padding-top: 20px;">
+                                Mengesahkan,<br>
+                                <strong>Komandan Tingkat Angkatan 2026</strong>
+                                <div style="height: 60px;">&nbsp;</div>
+                                <span id="docKomtingName" style="font-weight: bold; text-decoration: underline;">Muhammad Alif Ramadhan</span><br>
+                                NIM. <span id="docKomtingNim">242110101001</span>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-ikn-950 text-ikn-200 border-t border-ikn-800 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span>© 2026 <strong class="text-white">SIPKA</strong> · BPH Angkatan 2026 Naravartha · Jurusan IKM FKM Universitas Jember</span>
+            <span class="text-ikn-goldLight font-medium">Sistem Informasi Pembagian Kelas Angkatan</span>
+        </div>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // STATE GLOBAL & UTILITAS KRIPTOGRAFIS
+        // =========================================================================
+        const FIXED_CLASSES = ['A', 'B', 'C', 'D', 'E'];
+        let students = [];
+        let finalClasses = [];
+        let classPairings = {
+            A: ['A', 'B'],
+            B: ['B', 'C'],
+            C: ['C', 'D'],
+            D: ['D', 'E'],
+            E: ['E', 'A']
+        };
+        let quotaMode = 'equal';
+        let splitMethod = 'random50';
+        let classQuotas = { A: 10, B: 10, C: 10, D: 10, E: 10 };
+        let isDrawingLive = false;
+        let drawHistorySignatures = [];
+        let failedLoginAttempts = 0;
+        const MAX_LOGIN_ATTEMPTS = 4;
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const colors = {
+                success: 'bg-ikn-950 border-ikn-gold text-white',
+                error: 'bg-rose-950 border-rose-500 text-rose-100',
+                info: 'bg-slate-900 border-slate-700 text-white'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto rounded-lg border px-4 py-3 text-xs font-semibold shadow-lg transition-opacity duration-300 ${colors[type] || colors.info}`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 3200);
+        }
+
+        function cryptoRandomInt(maxExclusive) {
+            if (maxExclusive <= 0) return 0;
+            const array = new Uint32Array(1);
+            window.crypto.getRandomValues(array);
+            return array[0] % maxExclusive;
+        }
+
+        function cryptoShuffle(list) {
+            const arr = [...list];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = cryptoRandomInt(i + 1);
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function playToneBeep(freq = 520, duration = 0.06) {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.035, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) {
+                // Abaikan jika browser memblokir audio sebelum interaksi
+            }
+        }
+
+        // =========================================================================
+        // GERBANG MASUK & NAVIGASI HALAMAN
+        // =========================================================================
+        function togglePasswordVisibility() {
+            const input = document.getElementById('loginPassword');
+            const btn = document.getElementById('togglePwdBtn');
+            if (!input || !btn || input.disabled) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.textContent = 'Sembunyi';
+            } else {
+                input.type = 'password';
+                btn.textContent = 'Lihat';
+            }
+        }
+
+        function handlePortalLogin(event) {
+            event.preventDefault();
+            if (failedLoginAttempts >= MAX_LOGIN_ATTEMPTS) return;
+
+            const userInput = document.getElementById('loginUsername');
+            const passInput = document.getElementById('loginPassword');
+            const submitBtn = document.getElementById('loginSubmitBtn');
+            const toggleBtn = document.getElementById('togglePwdBtn');
+            const errBox = document.getElementById('loginErrorBox');
+
+            const userVal = (userInput?.value || '').trim();
+            const passVal = (passInput?.value || '').trim();
+
+            if (userVal === '2026' && passVal === 'Naravartha') {
+                failedLoginAttempts = 0;
+                if (errBox) errBox.classList.add('hidden');
+                sessionStorage.setItem('sipka_auth_2026', 'true');
+                document.getElementById('loginFormContainer')?.classList.add('hidden');
+                document.getElementById('loginLoadingContainer')?.classList.remove('hidden');
+
+                setTimeout(() => {
+                    const gate = document.getElementById('portalLoginGate');
+                    if (gate) {
+                        gate.style.opacity = '0';
+                        setTimeout(() => gate.classList.add('hidden'), 450);
+                    }
+                    showToast('Selamat datang di Dasbor SIPKA Naravartha 2026.', 'success');
+                }, 1350);
+            } else {
+                failedLoginAttempts += 1;
+                const remaining = MAX_LOGIN_ATTEMPTS - failedLoginAttempts;
+                if (errBox) {
+                    errBox.classList.remove('hidden');
+                    if (remaining <= 0) {
+                        errBox.textContent = 'Akses masuk diblokir otomatis setelah 4 kali percobaan gagal. Silakan refresh halaman untuk mencoba kembali.';
+                        if (userInput) userInput.disabled = true;
+                        if (passInput) passInput.disabled = true;
+                        if (submitBtn) {
+                            submitBtn.disabled = true;
+                            submitBtn.textContent = 'Akses Terblokir (Refresh Halaman)';
+                        }
+                        if (toggleBtn) toggleBtn.disabled = true;
+                    } else {
+                        errBox.textContent = `Username atau kata sandi salah. Sisa percobaan: ${remaining} kali sebelum otomatis diblokir.`;
+                    }
+                }
+            }
+        }
+
+        function lockPortalSession() {
+            sessionStorage.removeItem('sipka_auth_2026');
+            const gate = document.getElementById('portalLoginGate');
+            document.getElementById('loginLoadingContainer')?.classList.add('hidden');
+            document.getElementById('loginFormContainer')?.classList.remove('hidden');
+            const userInput = document.getElementById('loginUsername');
+            const passInput = document.getElementById('loginPassword');
+            if (userInput) userInput.value = '';
+            if (passInput) passInput.value = '';
+            if (gate) {
+                gate.classList.remove('hidden');
+                gate.style.opacity = '1';
+            }
+        }
+
+        function revealHomeContent() {
+            const hero = document.getElementById('heroLandingCard');
+            const details = document.getElementById('homeDetailsContainer');
+            const hint = document.getElementById('heroClickHint');
+            if (hero) {
+                hero.classList.remove('min-h-[54vh]', 'p-8', 'sm:p-14');
+                hero.classList.add('p-6', 'sm:p-8');
+            }
+            if (hint) hint.classList.add('hidden');
+            if (details) details.classList.remove('hidden');
+        }
+
+        function navigateTo(pageKey) {
+            const pages = ['home', 'data', 'draw', 'dist', 'doc'];
+            pages.forEach(p => {
+                const sec = document.getElementById(`page-${p}`);
+                const nav = document.getElementById(`nav-${p}`);
+                if (sec) sec.classList.toggle('hidden', p !== pageKey);
+                if (nav) {
+                    if (p === pageKey) {
+                        nav.className = 'nav-step-active px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition';
+                    } else {
+                        nav.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-ikn-50 cursor-pointer transition';
+                    }
+                }
+            });
+            if (pageKey === 'home') revealHomeContent();
+            if (pageKey === 'data') renderStudentTable();
+            if (pageKey === 'draw') renderLiveDrawCards();
+            if (pageKey === 'dist') {
+                renderPairingMatrix();
+                renderClassCards();
+            }
+            if (pageKey === 'doc') updateDocumentPreview();
+        }
+
+        function syncAcademicPeriod() {
+            const val = (document.getElementById('academicYearInput')?.value || 'SEMESTER GENAP 2025/2026').toUpperCase();
+            const docEl = document.getElementById('docAcademicPeriod');
+            if (docEl) docEl.textContent = val;
+        }
+
+        // =========================================================================
+        // TAHAP 01: MANAJEMEN DATA MAHASISWA & EXCEL
+        // =========================================================================
+        function updateDashboardCounters() {
+            const totalEl = document.getElementById('summaryTotalStudents');
+            const koorEl = document.getElementById('summaryTotalKoor');
+            if (totalEl) totalEl.textContent = students.length;
+            if (koorEl) koorEl.textContent = students.filter(s => s.isKoorCandidate).length;
+        }
+
+        function loadSampleExcelData() {
+            const sampleNames = [
+                'Alya Azzahra', 'Nadia Salsabila', 'Rizky Pratama', 'Putri Maharani', 'Farhan Maulana',
+                'Siti Nurhaliza', 'Bagas Saputra', 'Intan Permata', 'Daffa Alfarizi', 'Zahra Khairunnisa',
+                'Muhammad Fajar', 'Anisa Rahmawati', 'Ilham Ramadhan', 'Clarissa Putri', 'Reza Pahlevi',
+                'Salma Nabila', 'Galih Permana', 'Tiara Kusuma', 'Hafiz Alamsyah', 'Mutia Rahma',
+                'Andika Wijaya', 'Syifa Aulia', 'Rendi Kurniawan', 'Melati Puspita', 'Fauzan Hakim',
+                'Nabila Azzahra', 'Dimas Prasetyo', 'Keisha Amanda', 'Raka Aditya', 'Aurel Oktaviani',
+                'Bayu Setiawan', 'Nisrina Fairuz', 'Yusuf Hidayat', 'Vina Agustina', 'Arif Budiman',
+                'Shinta Dewi', 'Kevin Gunawan', 'Larasati Wulandari', 'Irfan Maulana', 'Dinda Kirana',
+                'Zaki Mubarak', 'Rani Anggraini', 'Taufik Hidayat', 'Citra Lestari', 'Aldi Firmansyah',
+                'Nadira Putri', 'Gilang Ramadhan', 'Febrianti Kusuma', 'Hilmi Fauzi', 'Sekar Ayu'
+            ];
+
+            students = sampleNames.map((name, index) => {
+                const originClass = FIXED_CLASSES[Math.floor(index / 10)];
+                const nim = `24211010${String(1001 + index).padStart(4, '0')}`;
+                const isKoorCandidate = (index % 10 === 0) || (index % 10 === 4);
+                return {
+                    id: `MHS-${index + 1}`,
+                    name,
+                    nim,
+                    originClass,
+                    isKoorCandidate
+                };
+            });
+
+            updateDashboardCounters();
+            renderStudentTable();
+            updateSmartAudit();
+            showToast('50 data mahasiswa simulasi (10 per kelas A–E) berhasil dimuat.', 'success');
+        }
+
+        function downloadExcelTemplate() {
+            const templateRows = [
+                { Nama: 'Alya Azzahra', NIM: '242110101001', Kelas_Asal: 'A', Kandidat_Koor: 'Ya' },
+                { Nama: 'Rizky Pratama', NIM: '242110101002', Kelas_Asal: 'B', Kandidat_Koor: 'Tidak' },
+                { Nama: 'Putri Maharani', NIM: '242110101003', Kelas_Asal: 'C', Kandidat_Koor: 'Ya' }
+            ];
+            const ws = XLSX.utils.json_to_sheet(templateRows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Data_Mahasiswa');
+            XLSX.writeFile(wb, 'Template_Data_Mahasiswa_SIPKA.xlsx');
+            showToast('Template Excel berhasil diunduh.', 'info');
+        }
+
+        function handleExcelUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(firstSheet);
+
+                    const parsed = [];
+                    rows.forEach((row, idx) => {
+                        const name = String(row.Nama || row.NAMA || row.nama || '').trim();
+                        const nim = String(row.NIM || row.nim || '').trim();
+                        let origin = String(row.Kelas_Asal || row.Kelas || row.kelas_asal || 'A').trim().toUpperCase().replace('KELAS ', '');
+                        if (!FIXED_CLASSES.includes(origin)) origin = 'A';
+                        const koorRaw = String(row.Kandidat_Koor || row.Koor || '').trim().toLowerCase();
+                        const isKoorCandidate = ['ya', 'yes', '1', 'true', 'koor'].includes(koorRaw);
+                        if (name && nim) {
+                            parsed.push({
+                                id: `MHS-IMP-${idx + 1}`,
+                                name,
+                                nim,
+                                originClass: origin,
+                                isKoorCandidate
+                            });
+                        }
+                    });
+
+                    if (!parsed.length) {
+                        showToast('Format kolom Excel tidak terbaca. Pastikan ada kolom Nama, NIM, Kelas_Asal.', 'error');
+                        return;
+                    }
+                    students = parsed;
+                    updateDashboardCounters();
+                    renderStudentTable();
+                    generateClassDistribution();
+                    showToast(`Berhasil mengimpor ${students.length} mahasiswa dari Excel.`, 'success');
+                } catch (err) {
+                    showToast('Gagal membaca file Excel. Periksa format file.', 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+            event.target.value = '';
+        }
+
+        function addManualStudent(event) {
+            event.preventDefault();
+            const nameEl = document.getElementById('manualName');
+            const nimEl = document.getElementById('manualNim');
+            const originEl = document.getElementById('manualOriginClass');
+            const koorEl = document.getElementById('manualIsKoor');
+
+            const name = (nameEl?.value || '').trim();
+            const nim = (nimEl?.value || '').trim();
+            const originClass = originEl?.value || 'A';
+            const isKoorCandidate = Boolean(koorEl?.checked);
+
+            if (!name || !nim) return;
+            students.push({
+                id: `MHS-MAN-${Date.now()}`,
+                name,
+                nim,
+                originClass,
+                isKoorCandidate
+            });
+
+            if (nameEl) nameEl.value = '';
+            if (nimEl) nimEl.value = '';
+            if (koorEl) koorEl.checked = false;
+
+            updateDashboardCounters();
+            renderStudentTable();
+            updateSmartAudit();
+            showToast(`Mahasiswa ${name} ditambahkan ke Kelas Asal ${originClass}.`, 'success');
+        }
+
+        function toggleStudentKoor(id) {
+            const target = students.find(s => s.id === id);
+            if (target) {
+                target.isKoorCandidate = !target.isKoorCandidate;
+                updateDashboardCounters();
+                renderStudentTable();
+            }
+        }
+
+        function deleteStudent(id) {
+            students = students.filter(s => s.id !== id);
+            updateDashboardCounters();
+            renderStudentTable();
+            updateSmartAudit();
+        }
+
+        function renderStudentTable() {
+            const tbody = document.getElementById('studentTableBody');
+            const countBadge = document.getElementById('studentTableCountBadge');
+            if (!tbody) return;
+
+            const search = (document.getElementById('studentSearchInput')?.value || '').toLowerCase();
+            const originFilter = document.getElementById('studentOriginFilter')?.value || 'ALL';
+
+            const filtered = students.filter(s => {
+                const matchText = s.name.toLowerCase().includes(search) || s.nim.toLowerCase().includes(search);
+                const matchOrigin = originFilter === 'ALL' || s.originClass === originFilter;
+                return matchText && matchOrigin;
+            });
+
+            if (countBadge) countBadge.textContent = `Menampilkan ${filtered.length} dari ${students.length} mahasiswa`;
+
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500">Tidak ada data mahasiswa yang sesuai filter.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((s, idx) => `
+                <tr class="hover:bg-ikn-50/60">
+                    <td class="py-2 px-3 text-center font-mono text-slate-500">${idx + 1}</td>
+                    <td class="py-2 px-3 font-semibold text-ikn-950">${s.name}</td>
+                    <td class="py-2 px-3 font-mono text-slate-700">${s.nim}</td>
+                    <td class="py-2 px-3 text-center">
+                        <span class="px-2 py-0.5 rounded bg-ikn-100 text-ikn-900 font-bold">Kelas ${s.originClass}</span>
+                    </td>
+                    <td class="py-2 px-3 text-center">
+                        <button onclick="toggleStudentKoor('${s.id}')" class="px-2.5 py-0.5 rounded text-[11px] font-bold cursor-pointer ${s.isKoorCandidate ? 'bg-pink-200 text-ikn-950' : 'bg-slate-100 text-slate-500'}">
+                            ${s.isKoorCandidate ? 'Ya (Kandidat)' : 'Anggota'}
+                        </button>
+                    </td>
+                    <td class="py-2 px-3 text-center">
+                        <button onclick="deleteStudent('${s.id}')" class="text-rose-600 hover:text-rose-800 font-bold cursor-pointer">Hapus</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // =========================================================================
+        // TAHAP 02: ARENA UNDIAN PASANGAN KELAS (CRYPTO-RANDOM ANTI-DUPLIKAT)
+        // =========================================================================
+        function generateValidCircularDraw() {
+            for (let attempt = 0; attempt < 40; attempt++) {
+                const perm = cryptoShuffle(FIXED_CLASSES);
+                const candidate = {};
+                const pairKeys = [];
+
+                for (let i = 0; i < FIXED_CLASSES.length; i++) {
+                    const targetClass = FIXED_CLASSES[i];
+                    const first = perm[i];
+                    const second = perm[(i + 1) % perm.length];
+                    candidate[targetClass] = [first, second];
+                    pairKeys.push([first, second].sort().join('+'));
+                }
+
+                const signature = pairKeys.slice().sort().join('|');
+                const lastSig = drawHistorySignatures[drawHistorySignatures.length - 1];
+                if (signature !== lastSig) {
+                    drawHistorySignatures.push(signature);
+                    return candidate;
+                }
+            }
+            return classPairings;
+        }
+
+        function renderLiveDrawCards(rollingState = {}) {
+            const grid = document.getElementById('liveDrawGrid');
+            if (!grid) return;
+
+            grid.innerHTML = FIXED_CLASSES.map(cls => {
+                const pair = rollingState[cls] || classPairings[cls] || ['A', 'B'];
+                const isRolling = Boolean(rollingState[cls]);
+                return `
+                    <div id="drawSlotCard-${cls}" class="bg-ikn-900/90 border-2 ${isRolling ? 'slot-rolling' : 'border-ikn-700'} rounded-lg p-4 text-center space-y-3">
+                        <span class="inline-block px-2.5 py-0.5 rounded bg-ikn-950 text-ikn-goldLight text-[10px] font-bold uppercase tracking-widest">
+                            Rombel Tujuan
+                        </span>
+                        <div class="font-display font-bold text-3xl text-white">Kelas ${cls}</div>
+                        <div class="bg-ikn-950 border border-ikn-800 rounded-md py-3 px-2 flex items-center justify-center gap-2">
+                            <span class="px-2.5 py-1 rounded bg-pink-200 text-ikn-950 font-display font-bold text-base">Asal ${pair[0]}</span>
+                            <span class="text-ikn-goldLight font-bold">+</span>
+                            <span class="px-2.5 py-1 rounded bg-pink-200 text-ikn-950 font-display font-bold text-base">Asal ${pair[1]}</span>
+                        </div>
+                        <p class="text-[11px] text-ikn-200/80">${isRolling ? 'Mengacak pasangan...' : 'Terkunci & siap dibagi'}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function runLiveStageDraw() {
+            if (isDrawingLive) return;
+            isDrawingLive = true;
+
+            const btn = document.getElementById('btnStartLiveDraw');
+            const statusText = document.getElementById('drawStatusText');
+            const historyText = document.getElementById('drawHistoryCount');
+            if (btn) btn.disabled = true;
+            if (statusText) statusText.textContent = 'Sedang mengundi secara acak...';
+
+            const finalOutcome = generateValidCircularDraw();
+            let lockedCount = 0;
+
+            const interval = setInterval(() => {
+                const rollingSnapshot = {};
+                FIXED_CLASSES.forEach((cls, idx) => {
+                    if (idx >= lockedCount) {
+                        const a = FIXED_CLASSES[cryptoRandomInt(FIXED_CLASSES.length)];
+                        let b = FIXED_CLASSES[cryptoRandomInt(FIXED_CLASSES.length)];
+                        if (b === a) b = FIXED_CLASSES[(FIXED_CLASSES.indexOf(a) + 1) % FIXED_CLASSES.length];
+                        rollingSnapshot[cls] = [a, b];
+                    }
+                });
+                renderLiveDrawCards(rollingSnapshot);
+                playToneBeep(380 + lockedCount * 90, 0.05);
+            }, 85);
+
+            FIXED_CLASSES.forEach((cls, idx) => {
+                setTimeout(() => {
+                    classPairings[cls] = finalOutcome[cls];
+                    lockedCount = idx + 1;
+                    playToneBeep(620 + idx * 70, 0.11);
+
+                    if (lockedCount === FIXED_CLASSES.length) {
+                        clearInterval(interval);
+                        isDrawingLive = false;
+                        renderLiveDrawCards();
+                        renderPairingMatrix();
+                        generateClassDistribution();
+                        if (btn) btn.disabled = false;
+                        if (statusText) statusText.textContent = 'Selesai! Semua pasangan unik & adil.';
+                        if (historyText) historyText.textContent = `Riwayat putaran sesi ini: ${drawHistorySignatures.length} kali`;
+                        showToast('Undian pasangan kelas selesai & otomatis diterapkan ke Pembagian Kelas!', 'success');
+                    }
+                }, 650 * (idx + 1));
+            });
+        }
+
+        // =========================================================================
+        // TAHAP 03: PEMBAGIAN KELAS & KOORDINATOR (MURNI 2 ASAL + 4 METODE)
+        // =========================================================================
+        function changeSplitMethod(method) {
+            splitMethod = method;
+            generateClassDistribution();
+        }
+
+        function toggleQuotaInputMode() {
+            quotaMode = document.getElementById('quotaModeSelect')?.value || 'equal';
+            const bulkWrapper = document.getElementById('bulkQuotaWrapper');
+            if (bulkWrapper) {
+                bulkWrapper.classList.toggle('hidden', quotaMode !== 'custom');
+                bulkWrapper.classList.toggle('flex', quotaMode === 'custom');
+            }
+            renderPairingMatrix();
+            generateClassDistribution();
+        }
+
+        function applyBulkQuotaToAll() {
+            const val = parseInt(document.getElementById('bulkQuotaInput')?.value || '10', 10);
+            if (isNaN(val) || val < 1) return;
+            FIXED_CLASSES.forEach(cls => { classQuotas[cls] = val; });
+            renderPairingMatrix();
+            generateClassDistribution();
+            showToast(`Kuota ${val} mahasiswa diterapkan ke semua kelas.`, 'info');
+        }
+
+        function updateManualQuota(targetClass, value) {
+            const num = parseInt(value, 10);
+            if (!isNaN(num) && num >= 1) {
+                classQuotas[targetClass] = num;
+                generateClassDistribution();
+            }
+        }
+
+        function updateManualPairing(targetClass, slotIndex, selectedOrigin) {
+            const current = [...classPairings[targetClass]];
+            current[slotIndex] = selectedOrigin;
+            if (current[0] === current[1]) {
+                const alt = FIXED_CLASSES.find(c => c !== selectedOrigin) || 'A';
+                current[slotIndex === 0 ? 1 : 0] = alt;
+            }
+            classPairings[targetClass] = current;
+            renderPairingMatrix();
+            generateClassDistribution();
+        }
+
+        function autoOptimizePairings() {
+            classPairings = {
+                A: ['A', 'B'],
+                B: ['B', 'C'],
+                C: ['C', 'D'],
+                D: ['D', 'E'],
+                E: ['E', 'A']
+            };
+            renderPairingMatrix();
+            generateClassDistribution();
+            showToast('Pasangan kelas diseimbangkan kembali agar 100% mahasiswa terbagi tanpa sisa.', 'success');
+        }
+
+        function renderPairingMatrix() {
+            const container = document.getElementById('pairingMatrixContainer');
+            if (!container) return;
+
+            container.innerHTML = FIXED_CLASSES.map(cls => {
+                const pair = classPairings[cls];
+                const optionsHtml = (selectedVal) => FIXED_CLASSES.map(opt =>
+                    `<option value="${opt}" ${opt === selectedVal ? 'selected' : ''}>Asal ${opt}</option>`
+                ).join('');
+
+                const quotaInputHtml = quotaMode === 'custom'
+                    ? `<div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between">
+                        <span class="text-[11px] font-semibold text-slate-600">Target Kuota:</span>
+                        <input type="number" min="1" max="200" value="${classQuotas[cls]}" onchange="updateManualQuota('${cls}', this.value)"
+                            class="w-16 bg-white border border-slate-300 rounded px-2 py-0.5 text-xs font-mono font-bold text-right">
+                       </div>`
+                    : '';
+
+                return `
+                    <div class="bg-slate-50 border border-slate-200 rounded-md p-3 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-display font-bold text-sm text-ikn-950">Kelas ${cls} Baru</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-ikn-100 text-ikn-900">Murni 2 Asal</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <select onchange="updateManualPairing('${cls}', 0, this.value)" class="bg-white border border-slate-300 rounded px-2 py-1 text-xs font-bold text-ikn-950">
+                                ${optionsHtml(pair[0])}
+                            </select>
+                            <select onchange="updateManualPairing('${cls}', 1, this.value)" class="bg-white border border-slate-300 rounded px-2 py-1 text-xs font-bold text-ikn-950">
+                                ${optionsHtml(pair[1])}
+                            </select>
+                        </div>
+                        ${quotaInputHtml}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateSmartAudit() {
+            const auditText = document.getElementById('smartAuditText');
+            const auditCov = document.getElementById('smartAuditCoverage');
+            const assignedTotal = finalClasses.reduce((sum, r) => sum + r.members.length, 0);
+
+            const originUsage = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+            FIXED_CLASSES.forEach(cls => {
+                classPairings[cls].forEach(o => { originUsage[o] = (originUsage[o] || 0) + 1; });
+            });
+            const unusedOrigins = FIXED_CLASSES.filter(o => originUsage[o] === 0);
+
+            if (auditCov) auditCov.textContent = `${assignedTotal} / ${students.length} Mahasiswa Terbagi`;
+            if (auditText) {
+                if (unusedOrigins.length > 0) {
+                    auditText.textContent = `Peringatan: Kelas Asal ${unusedOrigins.join(', ')} belum dipilih pasangan mana pun. Klik "Auto-Seimbangkan Pasangan" agar tidak ada mahasiswa tertinggal.`;
+                } else {
+                    auditText.textContent = `Audit Sistem: Seluruh kelas baru terkunci murni pada 2 kelas asal pasangannya (0 nyasar · 0 mencar).`;
+                }
+            }
+        }
+
+        function generateClassDistribution() {
+            if (!students.length) {
+                finalClasses = [];
+                renderClassCards();
+                updateSmartAudit();
+                return;
+            }
+
+            // Kelompokkan mahasiswa per kelas asal & siapkan sesuai metode
+            const originPools = {};
+            FIXED_CLASSES.forEach(origin => {
+                const group = students.filter(s => s.originClass === origin);
+                if (splitMethod === 'topBottom' || splitMethod === 'oddEven') {
+                    originPools[origin] = [...group].sort((a, b) => a.nim.localeCompare(b.nim));
+                } else {
+                    originPools[origin] = cryptoShuffle(group);
+                }
+            });
+
+            // Hitung konsumen tiap kelas asal
+            const originConsumers = { A: [], B: [], C: [], D: [], E: [] };
+            FIXED_CLASSES.forEach(targetCls => {
+                const [o1, o2] = classPairings[targetCls];
+                originConsumers[o1].push(targetCls);
+                if (o2 !== o1) originConsumers[o2].push(targetCls);
+            });
+
+            const allocatedBuckets = { A: [], B: [], C: [], D: [], E: [] };
+
+            // Bagi setiap pool kelas asal HANYA ke rombel yang memasangkannya
+            FIXED_CLASSES.forEach(origin => {
+                const consumers = originConsumers[origin];
+                const pool = originPools[origin];
+                if (!consumers.length || !pool.length) return;
+
+                if (splitMethod === 'oddEven' && consumers.length === 2) {
+                    pool.forEach((m, idx) => {
+                        const dest = idx % 2 === 0 ? consumers[0] : consumers[1];
+                        allocatedBuckets[dest].push(m);
+                    });
+                } else if (splitMethod === 'topBottom' && consumers.length === 2) {
+                    const mid = Math.ceil(pool.length / 2);
+                    allocatedBuckets[consumers[0]].push(...pool.slice(0, mid));
+                    allocatedBuckets[consumers[1]].push(...pool.slice(mid));
+                } else {
+                    // Bagi rata proporsional ke semua konsumennya
+                    let cursor = 0;
+                    const baseTake = Math.floor(pool.length / consumers.length);
+                    let remainder = pool.length % consumers.length;
+
+                    consumers.forEach(dest => {
+                        const extra = remainder > 0 ? 1 : 0;
+                        if (remainder > 0) remainder--;
+                        const count = baseTake + extra;
+                        allocatedBuckets[dest].push(...pool.slice(cursor, cursor + count));
+                        cursor += count;
+                    });
+                }
+            });
+
+            finalClasses = FIXED_CLASSES.map(cls => {
+                let members = allocatedBuckets[cls];
+                if (splitMethod === 'fullRandom') {
+                    members = cryptoShuffle(members);
+                } else {
+                    members = [...members].sort((a, b) => a.nim.localeCompare(b.nim));
+                }
+
+                if (quotaMode === 'custom' && classQuotas[cls] > 0 && members.length > classQuotas[cls]) {
+                    members = members.slice(0, classQuotas[cls]);
+                }
+
+                const koorCandidates = members.filter(m => m.isKoorCandidate);
+                const coordinator = koorCandidates.length > 0
+                    ? koorCandidates[cryptoRandomInt(koorCandidates.length)]
+                    : (members[0] || null);
+
+                return {
+                    className: cls,
+                    pairOrigin: [...classPairings[cls]],
+                    members,
+                    coordinator
+                };
+            });
+
+            renderClassCards();
+            updateSmartAudit();
+            updateDocumentPreview();
+        }
+
+        function changeClassCoordinator(className, studentId) {
+            const room = finalClasses.find(r => r.className === className);
+            if (!room) return;
+            const chosen = room.members.find(m => m.id === studentId);
+            if (chosen) {
+                room.coordinator = chosen;
+                renderClassCards();
+                updateDocumentPreview();
+                showToast(`Koordinator Kelas ${className} diperbarui menjadi ${chosen.name}.`, 'info');
+            }
+        }
+
+        function moveStudentBetweenClasses(studentId, fromClass, toClass) {
+            if (fromClass === toClass) return;
+            const sourceRoom = finalClasses.find(r => r.className === fromClass);
+            const targetRoom = finalClasses.find(r => r.className === toClass);
+            if (!sourceRoom || !targetRoom) return;
+
+            const idx = sourceRoom.members.findIndex(m => m.id === studentId);
+            if (idx === -1) return;
+
+            const [movedStudent] = sourceRoom.members.splice(idx, 1);
+            targetRoom.members.push(movedStudent);
+            targetRoom.members.sort((a, b) => a.nim.localeCompare(b.nim));
+
+            if (sourceRoom.coordinator && sourceRoom.coordinator.id === movedStudent.id) {
+                sourceRoom.coordinator = sourceRoom.members[0] || null;
+            }
+            if (!targetRoom.coordinator) {
+                targetRoom.coordinator = movedStudent;
+            }
+
+            renderClassCards();
+            updateSmartAudit();
+            updateDocumentPreview();
+            showToast(`${movedStudent.name} dipindahkan dari Kelas ${fromClass} ke Kelas ${toClass}.`, 'info');
+        }
+
+        function renderClassCards() {
+            const grid = document.getElementById('classResultsGrid');
+            if (!grid) return;
+
+            if (!finalClasses.length) {
+                grid.innerHTML = `<div class="col-span-full bg-white border border-slate-200 rounded-lg p-8 text-center text-xs text-slate-500">Belum ada data mahasiswa. Silakan muat data terlebih dahulu di menu 01 · Data Mahasiswa.</div>`;
+                return;
+            }
+
+            grid.innerHTML = finalClasses.map(room => {
+                const koorOptions = room.members.map(m =>
+                    `<option value="${m.id}" ${room.coordinator && room.coordinator.id === m.id ? 'selected' : ''}>${m.name} (${m.nim})</option>`
+                ).join('');
+
+                const rows = room.members.map((m, idx) => {
+                    const isKoor = room.coordinator && room.coordinator.id === m.id;
+                    const moveOptions = FIXED_CLASSES.map(c =>
+                        `<option value="${c}" ${c === room.className ? 'selected' : ''}>Kelas ${c}</option>`
+                    ).join('');
+
+                    return `
+                        <tr class="${isKoor ? 'bg-pink-50/80' : 'hover:bg-slate-50'}">
+                            <td class="py-1.5 px-2.5 text-center font-mono text-slate-500">${idx + 1}</td>
+                            <td class="py-1.5 px-2.5 font-semibold text-ikn-950">
+                                ${m.name}
+                                ${isKoor ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-ikn-950 text-ikn-goldLight text-[10px]">KOOR</span>' : ''}
+                            </td>
+                            <td class="py-1.5 px-2.5 font-mono text-slate-600">${m.nim}</td>
+                            <td class="py-1.5 px-2.5 text-center">
+                                <span class="px-1.5 py-0.5 rounded bg-ikn-100 text-ikn-900 font-bold text-[10px]">Asal ${m.originClass}</span>
+                            </td>
+                            <td class="py-1.5 px-2.5 text-center">
+                                <select onchange="moveStudentBetweenClasses('${m.id}', '${room.className}', this.value)" class="bg-white border border-slate-300 rounded px-1.5 py-0.5 text-[11px] font-semibold">
+                                    ${moveOptions}
+                                </select>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-white border border-slate-200 rounded-lg overflow-hidden flex flex-col">
+                        <div class="bg-ikn-950 text-white px-4 py-3 flex items-center justify-between gap-2">
+                            <div>
+                                <h3 class="font-display font-bold text-lg">Kelas ${room.className}</h3>
+                                <p class="text-[11px] text-ikn-goldLight">Komposisi: Asal Kelas ${room.pairOrigin[0]} &amp; Kelas ${room.pairOrigin[1]}</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded bg-ikn-900 border border-ikn-700 text-xs font-bold">${room.members.length} Mahasiswa</span>
+                        </div>
+                        <div class="p-3 bg-ikn-50 border-b border-slate-200 flex items-center justify-between gap-2">
+                            <label class="text-[11px] font-bold text-ikn-950 shrink-0">Koordinator Kelas:</label>
+                            <select onchange="changeClassCoordinator('${room.className}', this.value)" class="w-full max-w-xs bg-white border border-slate-300 rounded px-2.5 py-1 text-xs font-bold text-ikn-950">
+                                ${koorOptions}
+                            </select>
+                        </div>
+                        <div class="overflow-x-auto max-h-72">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead class="bg-slate-100 text-slate-700 border-b border-slate-200 sticky top-0">
+                                    <tr>
+                                        <th class="py-1.5 px-2.5 w-10 text-center">No</th>
+                                        <th class="py-1.5 px-2.5">Nama</th>
+                                        <th class="py-1.5 px-2.5 w-28">NIM</th>
+                                        <th class="py-1.5 px-2.5 w-20 text-center">Asal</th>
+                                        <th class="py-1.5 px-2.5 w-24 text-center">Pindah</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200">${rows}</tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // TAHAP 04: SURAT KETETAPAN RESMI, LOGO KOP, & EKSPOR DOKUMEN
+        // =========================================================================
+        function handleLetterheadLogoUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = document.getElementById('skLogoLeftImg');
+                const removeBtn = document.getElementById('btnRemoveSkLogo');
+                if (img) {
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                }
+                if (removeBtn) removeBtn.classList.remove('hidden');
+                showToast('Logo kop surat resmi berhasil dipasang.', 'success');
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function removeLetterheadLogo() {
+            const img = document.getElementById('skLogoLeftImg');
+            const removeBtn = document.getElementById('btnRemoveSkLogo');
+            if (img) {
+                img.src = '';
+                img.style.display = 'none';
+            }
+            if (removeBtn) removeBtn.classList.add('hidden');
+            showToast('Logo kop surat dihapus.', 'info');
+        }
+
+        function updateDocumentPreview() {
+            const skNum = document.getElementById('skNumberInput')?.value || '014/SK/BPH-NARAVARTHA/IKM-FKM/XII/2026';
+            const komtingName = document.getElementById('komtingNameInput')?.value || 'Muhammad Alif Ramadhan';
+            const komtingNim = document.getElementById('komtingNimInput')?.value || '242110101001';
+            const wakom1Name = document.getElementById('wakomting1NameInput')?.value || 'Nabila Putri Maharani';
+            const wakom1Nim = document.getElementById('wakomting1NimInput')?.value || '242110101015';
+            const wakom2Name = document.getElementById('wakomting2NameInput')?.value || 'Dimas Arya Saputra';
+            const wakom2Nim = document.getElementById('wakomting2NimInput')?.value || '242110101028';
+            const cityDateRaw = document.getElementById('skCityDateInput')?.value || 'Jember, 22 Desember 2026';
+            const cleanDateOnly = cityDateRaw.replace(/^Jember,\s*/i, '');
+
+            const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setText('docSkNumber', skNum);
+            setText('docKomtingName', komtingName);
+            setText('docKomtingNim', komtingNim);
+            setText('docWakomting1Name', wakom1Name);
+            setText('docWakomting1Nim', wakom1Nim);
+            setText('docWakomting2Name', wakom2Name);
+            setText('docWakomting2Nim', wakom2Nim);
+            setText('docCityDate', cleanDateOnly);
+            syncAcademicPeriod();
+
+            const container = document.getElementById('docClassTablesContainer');
+            if (!container) return;
+
+            if (!finalClasses.length) {
+                container.innerHTML = `<div style="padding: 14px; border: 1px solid #000000; text-align: center; font-size: 11pt;">Belum ada data pembagian kelas. Silakan proses terlebih dahulu di menu <strong>03 · Pembagian Kelas</strong>.</div>`;
+                return;
+            }
+
+            container.innerHTML = finalClasses.map(room => {
+                const koorLabel = room.coordinator ? `${room.coordinator.name} (NIM. ${room.coordinator.nim})` : '-';
+                const rows = room.members.map((m, i) => {
+                    const isKoor = room.coordinator && room.coordinator.id === m.id;
+                    return `
+                        <tr>
+                            <td style="border: 1px solid #000000; padding: 4px 6px; text-align: center; font-size: 10.5pt;">${i + 1}</td>
+                            <td style="border: 1px solid #000000; padding: 4px 8px; text-align: left; font-size: 10.5pt; font-weight: ${isKoor ? 'bold' : 'normal'};">${m.name}</td>
+                            <td style="border: 1px solid #000000; padding: 4px 8px; text-align: center; font-size: 10.5pt;">${m.nim}</td>
+                            <td style="border: 1px solid #000000; padding: 4px 6px; text-align: center; font-size: 10.5pt;">Kelas ${m.originClass}</td>
+                            <td style="border: 1px solid #000000; padding: 4px 8px; text-align: center; font-size: 10.5pt; font-weight: ${isKoor ? 'bold' : 'normal'};">${isKoor ? 'Koordinator Kelas' : 'Anggota'}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                return `
+                    <div style="margin-bottom: 16px; page-break-inside: avoid;">
+                        <table style="width: 100%; border-collapse: collapse; font-size: 10.5pt; margin-bottom: 3px;">
+                            <tr>
+                                <td style="font-weight: bold; text-transform: uppercase; text-align: left;">KELAS ${room.className} (Asal Kelas ${room.pairOrigin[0]} &amp; Kelas ${room.pairOrigin[1]})</td>
+                                <td style="font-weight: bold; text-align: right;">Koordinator: ${koorLabel}</td>
+                            </tr>
+                        </table>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 10.5pt; border: 1px solid #000000;">
+                            <thead>
+                                <tr style="background-color: #e5e7eb;">
+                                    <th style="border: 1px solid #000000; padding: 5px 6px; width: 38px; text-align: center; font-weight: bold;">No.</th>
+                                    <th style="border: 1px solid #000000; padding: 5px 8px; text-align: left; font-weight: bold;">Nama Lengkap Mahasiswa</th>
+                                    <th style="border: 1px solid #000000; padding: 5px 8px; width: 120px; text-align: center; font-weight: bold;">NIM</th>
+                                    <th style="border: 1px solid #000000; padding: 5px 6px; width: 85px; text-align: center; font-weight: bold;">Kelas Asal</th>
+                                    <th style="border: 1px solid #000000; padding: 5px 8px; width: 125px; text-align: center; font-weight: bold;">Keterangan</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function exportResultsToExcel() {
+            if (!finalClasses.length) {
+                showToast('Belum ada hasil pembagian kelas untuk diekspor.', 'error');
+                return;
+            }
+            const wb = XLSX.utils.book_new();
+            const allRows = [];
+            finalClasses.forEach(room => {
+                room.members.forEach((m, idx) => {
+                    allRows.push({
+                        Kelas_Baru: `Kelas ${room.className}`,
+                        No: idx + 1,
+                        Nama: m.name,
+                        NIM: m.nim,
+                        Kelas_Asal: `Kelas ${m.originClass}`,
+                        Jabatan: room.coordinator && room.coordinator.id === m.id ? 'Koordinator Kelas' : 'Anggota'
+                    });
+                });
+            });
+            const ws = XLSX.utils.json_to_sheet(allRows);
+            XLSX.utils.book_append_sheet(wb, ws, 'Hasil_Pembagian_Kelas');
+            XLSX.writeFile(wb, 'Hasil_Pembagian_Kelas_SIPKA_2026.xlsx');
+            showToast('File Excel hasil pembagian kelas berhasil diunduh.', 'success');
+        }
+
+        function exportToWordDoc() {
+            const printArea = document.getElementById('skPrintArea');
+            if (!printArea) return;
+
+            const htmlContent = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head>
+                    <meta charset='utf-8'>
+                    <title>Surat Ketetapan Pembagian Kelas - BPH Naravartha 2026</title>
+                    <!--[if gte mso 9]>
+                    <xml>
+                        <w:WordDocument>
+                            <w:View>Print</w:View>
+                            <w:Zoom>100</w:Zoom>
+                            <w:DoNotOptimizeForBrowser/>
+                        </w:WordDocument>
+                    </xml>
+                    <![endif]-->
+                    <style>
+                        @page Section1 {
+                            size: 21.0cm 29.7cm;
+                            margin: 2.0cm 2.0cm 2.0cm 2.5cm;
+                            mso-header-margin: 1.0cm;
+                            mso-footer-margin: 1.0cm;
+                        }
+                        div.Section1 { page: Section1; }
+                        body, table, td, th, p, div, span {
+                            font-family: "Times New Roman", Times, serif;
+                            color: #000000;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="Section1">${printArea.innerHTML}</div>
+                </body>
+                </html>
+            `;
+            const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'Surat_Ketetapan_Pembagian_Kelas_Naravartha_2026.doc';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('Dokumen Word (.doc) formal berhasil diunduh tanpa berubah format.', 'success');
+        }
+
+        // =========================================================================
+        // INISIALISASI HALAMAN
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            if (sessionStorage.getItem('sipka_auth_2026') === 'true') {
+                const gate = document.getElementById('portalLoginGate');
+                if (gate) gate.classList.add('hidden');
+            }
+            loadSampleExcelData();
+            renderLiveDrawCards();
+            renderPairingMatrix();
+            generateClassDistribution();
+        });
+    </script>
+</body>
+</html>
